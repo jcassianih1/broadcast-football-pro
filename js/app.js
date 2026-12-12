@@ -27,6 +27,8 @@ const sync = createSyncEngine(
   (status) => {
     const badge = document.getElementById('syncBadge');
     if (status === 'cloud') badge.textContent = `● NUBE (${sync.operatorId})`;
+    if (status === 'auth-error') badge.textContent = '● ACTIVAR AUTH ANÓNIMA EN FIREBASE';
+    if (status === 'permission-denied') badge.textContent = '● REVISAR REGLAS / PIN';
     if (status === 'pin-rejected') alert('PIN incorrecto para esta sala. Revísalo en la pestaña Marca.');
   }
 );
