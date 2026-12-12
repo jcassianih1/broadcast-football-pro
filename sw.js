@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v2.2.0';
+const CACHE_VERSION = 'v3.0.0';
 const CACHE_NAME = `futbol-broadcast-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   '/',
@@ -6,7 +6,17 @@ const CORE_ASSETS = [
   '/control',
   '/output',
   '/firebase-config.js',
-  '/manifest.json'
+  '/manifest.json',
+  '/css/base.css',
+  '/css/animations.css',
+  '/css/themes.css',
+  '/js/state.js',
+  '/js/clock.js',
+  '/js/image-compressor.js',
+  '/js/render-scorebug.js',
+  '/js/render-pitch.js',
+  '/js/video-engine.js',
+  '/js/app.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,7 +38,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -41,7 +50,6 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-
   event.respondWith(
     fetch(event.request)
       .then((res) => {

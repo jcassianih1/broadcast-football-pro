@@ -1,0 +1,43 @@
+/* TEMA 1: PREMIER (ALAS INCLINADAS Y EMBLEMA CIRCULAR) */
+[data-theme="premier"] .pl-wing-left {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 16px 100%);
+  border-top: 1px solid rgba(255,255,255,0.3);
+}
+[data-theme="premier"] .pl-wing-right {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  border-top: 1px solid rgba(255,255,255,0.35);
+}
+
+/* TEMA 2: CHAMPIONS (BISELADO GEOMÉTRICO + BRILLO AZUL/CIAN) */
+[data-theme="champions"] .pl-wing-left {
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+  border-bottom: 2px solid #38bdf8;
+}
+[data-theme="champions"] .pl-wing-right {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+  border-bottom: 2px solid #38bdf8;
+}
+[data-theme="champions"] .pl-center-emblem {
+  border-radius: 12px;
+  transform: rotate(45deg);
+  width: 50px; height: 50px; margin: 0 -10px;
+}
+[data-theme="champions"] .pl-center-emblem img { transform: rotate(-45deg); }
+[data-theme="champions"] .pl-clock-module {
+  border-radius: 0 0 4px 4px;
+  border-bottom: 2px solid #38bdf8;
+}
+
+/* TEMA 3: MINIMALISTA (RECTO, LIMPIO Y MODERNO) */
+[data-theme="minimal"] .pl-wing-left {
+  clip-path: none; border-radius: 8px 0 0 8px;
+}
+[data-theme="minimal"] .pl-wing-right {
+  clip-path: none; border-radius: 0 8px 8px 0;
+}
+[data-theme="minimal"] .pl-center-emblem {
+  width: 44px; height: 48px; margin: 0; border-radius: 0; border: none;
+  border-left: 1px solid rgba(255,255,255,0.18); border-right: 1px solid rgba(255,255,255,0.18);
+}
+[data-theme="minimal"] .pl-score-left, [data-theme="minimal"] .pl-score-right { padding: 0 10px; }
+[data-theme="minimal"] .pl-clock-module { border-radius: 6px; margin-top: 4px; border: 1px solid rgba(255,255,255,0.2); }
