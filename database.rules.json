@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "matches": {
+      "$matchId": {
+        ".read": true,
+        ".write": "auth != null && (!data.exists() || data.child('roomPin').val() === newData.child('roomPin').val())",
+        "homeScore": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99" },
+        "awayScore": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99" },
+        "homeRed":   { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" },
+        "awayRed":   { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" }
+      }
+    }
+  }
+}
