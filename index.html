@@ -14,7 +14,8 @@
 <body>
 
   <!-- LIENZO DE SALIDA -->
-  <div class="stage-wrapper" id="stageWrapper" data-theme="premier">
+  <div class="stage-wrapper" id="stageWrapper" data-theme="lente">
+
 
     <!-- MARCADOR -->
     <div class="pos-node" id="pos-scorebug" data-layer="score">
@@ -32,8 +33,8 @@
           </div>
           <div class="pl-score-box pl-score-left" id="homeScoreOut">0</div>
 
-          <div class="pl-center-emblem">
-            <img id="brandLogoOut" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2'%3E%3Cpath d='M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E" alt="Logo">
+          <div class="pl-center-emblem" id="centerEmblem">
+            <img id="brandLogoOut" src="/logos/el-lente-del-futbol.png" alt="El Lente del Fútbol">
           </div>
 
           <div class="pl-score-box pl-score-right" id="awayScoreOut">0</div>
@@ -44,6 +45,10 @@
         </div>
 
         <div class="pl-bottom-stack">
+          <div class="lente-brand-strip">
+            <span class="lente-live-dot"></span>
+            <span>EL LENTE DEL FÚTBOL</span>
+          </div>
           <div class="pl-clock-row">
             <div class="pl-clock-module">
               <span class="pl-period-badge" id="periodOut">1T</span>
@@ -336,6 +341,7 @@
             <div>
               <label>Estilo del Paquete</label>
               <select id="themeSelect" onchange="changeTheme()">
+                <option value="lente">El Lente del Fútbol (Animado Pro)</option>
                 <option value="premier">Premier (Alas Inclinadas)</option>
                 <option value="champions">Champions (Biselado Pro)</option>
                 <option value="minimal">Minimalista (Plano Limpio)</option>

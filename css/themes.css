@@ -41,3 +41,132 @@
 }
 [data-theme="minimal"] .pl-score-left, [data-theme="minimal"] .pl-score-right { padding: 0 10px; }
 [data-theme="minimal"] .pl-clock-module { border-radius: 6px; margin-top: 4px; border: 1px solid rgba(255,255,255,0.2); }
+
+/* =========================================================
+   TEMA 4: EL LENTE DEL FÚTBOL (EXCLUSIVO DEL CANAL)
+   ========================================================= */
+[data-theme="lente"] .pl-bar-main {
+  height: 68px;
+  overflow: visible;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78));
+}
+
+[data-theme="lente"] .pl-wing-left {
+  height: 46px;
+  padding: 0 18px 0 26px;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 2px solid var(--el-accent, #00ff87);
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="lente"] .pl-wing-right {
+  height: 46px;
+  padding: 0 26px 0 18px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.4);
+  border-bottom: 2px solid var(--el-accent, #00ff87);
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="lente"] .pl-score-box {
+  height: 46px;
+  min-width: 48px;
+  background: linear-gradient(180deg, #111827 0%, #030712 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 2px solid var(--el-accent, #00ff87);
+  font-size: 30px;
+}
+[data-theme="lente"] .pl-score-left { padding-right: 22px; }
+[data-theme="lente"] .pl-score-right { padding-left: 22px; }
+
+/* EMBLEMA CENTRAL TIPO LENTE ÓPTICO CON TU LOGO */
+[data-theme="lente"] .pl-center-emblem {
+  width: 68px;
+  height: 68px;
+  margin: 0 -18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0f172a 58%, #020617 100%);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 0 0 4px #090d16,
+    0 0 0 6px var(--el-accent, #00ff87),
+    0 6px 18px rgba(0, 0, 0, 0.85);
+  overflow: visible;
+}
+
+/* ARO DE OBTURADOR GIRATORIO */
+[data-theme="lente"] .pl-center-emblem::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+/* DESTELLO DE CRISTAL SOBRE EL LENTE */
+[data-theme="lente"] .pl-center-emblem::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, transparent 48%);
+  pointer-events: none;
+}
+
+[data-theme="lente"] .pl-center-emblem img {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  border-radius: 50%;
+  position: relative;
+  z-index: 2;
+}
+
+/* CINTILLO DE MARCA + MÓDULO DE RELOJ */
+.lente-brand-strip {
+  display: none;
+}
+[data-theme="lente"] .lente-brand-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -6px;
+  padding: 2px 14px;
+  background: #020617;
+  border: 1px solid var(--el-accent, #00ff87);
+  border-radius: 99px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  color: #f8fafc;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 6;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+}
+.lente-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+}
+
+[data-theme="lente"] .pl-clock-row {
+  margin-top: 2px;
+}
+[data-theme="lente"] .pl-clock-module {
+  background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0 0 10px 10px;
+  padding: 3px 16px 4px;
+}
+
+[data-theme="lente"] .goal-sweep-fx {
+  top: 11px;
+  bottom: 11px;
+}

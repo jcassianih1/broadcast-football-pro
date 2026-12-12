@@ -1,4 +1,14 @@
 let lastSweepTs = 0;
+let prevHomeScore = null;
+let prevAwayScore = null;
+
+function triggerAnimClass(el, className, durationMs = 800) {
+  if (!el) return;
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+  setTimeout(() => el.classList.remove(className), durationMs);
+}
 
 function renderPenDots(containerId, list) {
   const box = document.getElementById(containerId);
@@ -12,14 +22,31 @@ function renderPenDots(containerId, list) {
 }
 
 export function renderScorebug(state) {
+  
   const bug = document.getElementById('plScorebug');
   bug.classList.toggle('hidden-bug', !state.scorebugVisible);
   bug.style.setProperty('--score-font', state.scoreFont);
 
   document.getElementById('homeCodeOut').textContent = state.homeCode;
   document.getElementById('awayCodeOut').textContent = state.awayCode;
-  document.getElementById('homeScoreOut').textContent = state.homeScore;
-  document.getElementById('awayScoreOut').textContent = state.awayScore;
+
+  const homeBox = document.getElementById('homeScoreOut');
+  const awayBox = document.getElementById('awayScoreOut');
+  const emblem = document.getElementById('centerEmblem');
+  
+  homeBox.textContent = state.homeScore;
+  awayBox.textContent = state.awayScore;
+  
+  if (prevHomeScore !== null && state.homeScore !== prevHomeScore) {
+    triggerAnimClass(homeBox, 'score-pop', 700);
+    triggerAnimClass(emblem, 'shutter-flash', 800);
+  }
+  if (prevAwayScore !== null && state.awayScore !== prevAwayScore) {
+    triggerAnimClass(awayBox, 'score-pop', 700);
+    triggerAnimClass(emblem, 'shutter-flash', 800);
+  }
+  prevHomeScore = state.homeScore;
+  prevAwayScore = state.awayScore;
 
   document.getElementById('wingLeft').style.setProperty('--home-c1', state.homeC1);
   document.getElementById('wingLeft').style.setProperty('--home-c2', state.homeC2);

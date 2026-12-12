@@ -59,3 +59,103 @@
 }
 .h2h-screen.active .h2h-club:first-child { animation: slideFromLeft 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 .h2h-screen.active .h2h-club:last-child  { animation: slideFromRight 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+
+/* =========================================================
+   ANIMACIONES EXCLUSIVAS: EL LENTE DEL FÚTBOL
+   ========================================================= */
+
+/* 1. ENTRADA POR ETAPAS (FOCO DEL LENTE -> ALAS -> RELOJ) */
+@keyframes lensZoomReveal {
+  0%   { opacity: 0; transform: scale(0.35) rotate(-90deg); }
+  70%  { opacity: 1; transform: scale(1.08) rotate(8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes wingExpandLeft {
+  0%   { opacity: 0; transform: translateX(38px) scaleX(0.4); }
+  100% { opacity: 1; transform: translateX(0) scaleX(1); }
+}
+
+@keyframes wingExpandRight {
+  0%   { opacity: 0; transform: translateX(-38px) scaleX(0.4); }
+  100% { opacity: 1; transform: translateX(0) scaleX(1); }
+}
+
+@keyframes clockCascadeIn {
+  0%   { opacity: 0; transform: translateY(-14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+[data-theme="lente"] .pl-scorebug:not(.hidden-bug) .pl-bar-main {
+  animation: none;
+}
+[data-theme="lente"] .pl-scorebug:not(.hidden-bug) .pl-center-emblem {
+  animation: lensZoomReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-theme="lente"] .pl-scorebug:not(.hidden-bug) .pl-wing-left,
+[data-theme="lente"] .pl-scorebug:not(.hidden-bug) .pl-score-left {
+  transform-origin: right center;
+  animation: wingExpandLeft 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+[data-theme="lente"] .pl-scorebug:not(.hidden-bug) .pl-wing-right,
+[data-theme="lente"] .pl-scorebug:not(.hidden-bug) .pl-score-right {
+  transform-origin: left center;
+  animation: wingExpandRight 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+[data-theme="lente"] .pl-scorebug:not(.hidden-bug) .pl-bottom-stack {
+  animation: clockCascadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both;
+}
+
+/* 2. VIDA CONTINUA EN PANTALLA (ARO ÓPTICO + PULSO EN VIVO + BRILLO) */
+@keyframes lensRingSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+[data-theme="lente"] .pl-center-emblem::before {
+  animation: lensRingSpin 16s linear infinite;
+}
+
+@keyframes liveDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(0.75); }
+}
+.lente-live-dot {
+  animation: liveDotPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes wingGlassSheen {
+  0%, 78% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
+  84%     { opacity: 0.45; }
+  100%    { transform: translateX(260%) skewX(-24deg); opacity: 0; }
+}
+[data-theme="lente"] .pl-wing-left::after,
+[data-theme="lente"] .pl-wing-right::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  pointer-events: none;
+  animation: wingGlassSheen 8s ease-in-out infinite;
+}
+
+/* 3. REACCIÓN EN VIVO AL GOL (SALTO NUMÉRICO + FLASH DE OBTURADOR) */
+@keyframes scoreNumberPop {
+  0%   { transform: scale(1); color: #ffffff; }
+  35%  { transform: scale(1.42); color: var(--el-accent, #00ff87); }
+  70%  { transform: scale(0.92); color: #ffffff; }
+  100% { transform: scale(1); color: #ffffff; }
+}
+.pl-score-box.score-pop {
+  animation: scoreNumberPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes lensShutterFlash {
+  0%   { box-shadow: 0 0 0 4px #090d16, 0 0 0 6px #ffffff, 0 0 36px 10px var(--el-accent, #00ff87); transform: scale(1.14); }
+  100% { box-shadow: 0 0 0 4px #090d16, 0 0 0 6px var(--el-accent, #00ff87), 0 6px 18px rgba(0,0,0,0.85); transform: scale(1); }
+}
+.pl-center-emblem.shutter-flash {
+  animation: lensShutterFlash 0.75s ease-out !important;
+}

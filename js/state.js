@@ -68,7 +68,7 @@ export function normalizeState(raw = {}, base = {}) {
 
   return {
     ...base,
-    theme: ['premier', 'champions', 'minimal'].includes(raw.theme) ? raw.theme : (base.theme || 'premier'),
+    theme: ['lente', 'premier', 'champions', 'minimal'].includes(raw.theme) ? raw.theme : (base.theme || 'lente'),
     layout,
     roomPin: safeStr(raw.roomPin, 12, base.roomPin || '1234'),
     homeCode: safeStr(raw.homeCode, 28, base.homeCode || 'LOCAL'),
@@ -95,7 +95,7 @@ export function normalizeState(raw = {}, base = {}) {
     addedTime: clamp(raw.addedTime, 0, 20, base.addedTime ?? 0),
     scorebugVisible: raw.scorebugVisible !== undefined ? Boolean(raw.scorebugVisible) : true,
     portrait: Boolean(raw.portrait),
-    brandLogo: safeImg(raw.brandLogo, base.brandLogo || ''),
+    brandLogo: safeImg(raw.brandLogo, base.brandLogo || '/logos/el-lente-del-futbol.png'),
     homeCrest: safeImg(raw.homeCrest, base.homeCrest || ''),
     awayCrest: safeImg(raw.awayCrest, base.awayCrest || ''),
     sponsors: Array.isArray(raw.sponsors) ? raw.sponsors.filter(isSafeAssetUrl).slice(0, 12) : (base.sponsors || []),

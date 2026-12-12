@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v3.0.0';
+const CACHE_VERSION = 'v3.1.0';
 const CACHE_NAME = `futbol-broadcast-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   '/',
@@ -16,7 +16,8 @@ const CORE_ASSETS = [
   '/js/render-scorebug.js',
   '/js/render-pitch.js',
   '/js/video-engine.js',
-  '/js/app.js'
+  '/js/app.js',
+  '/logos/el-lente-del-futbol.png'
 ];
 
 self.addEventListener('install', (event) => {
