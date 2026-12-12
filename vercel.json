@@ -1,0 +1,14 @@
+{
+  "rewrites": [
+    { "source": "/output", "destination": "/index.html?mode=output" },
+    { "source": "/control", "destination": "/index.html?mode=control" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    }
+  ]
+}
