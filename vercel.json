@@ -1,14 +1,9 @@
 {
   "rewrites": [
     { "source": "/output", "destination": "/index.html?mode=output" },
-    { "source": "/control", "destination": "/index.html?mode=control" }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" }
-      ]
-    }
+    { "source": "/control", "destination": "/index.html?mode=control" },
+    { "source": "/obs/score", "destination": "/index.html?mode=output&layer=score" },
+    { "source": "/obs/lineup", "destination": "/index.html?mode=output&layer=lineup" },
+    { "source": "/obs/h2h", "destination": "/index.html?mode=output&layer=h2h" }
   ]
 }
