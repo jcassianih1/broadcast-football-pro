@@ -113,17 +113,18 @@ body.output-mode .stage-wrapper.portrait-mode { max-height: none; aspect-ratio: 
 .team-crest-mini { width: 26px; height: 26px; object-fit: contain; margin: 0 7px; flex-shrink: 0; }
 
 .pl-score-box {
-  min-width: 44px; height: 48px; padding: 0 10px;
+  min-width: 52px; height: 48px; padding: 0 14px;
   background: var(--el-bg, #160b28);
   display: flex; align-items: center; justify-content: center;
   font-family: 'Oswald', sans-serif; font-size: 28px; font-weight: 700;
   color: var(--el-text, #ffffff); flex-shrink: 0;
+  position: relative; z-index: 3;
 }
-.pl-score-left { padding-right: 18px; }
-.pl-score-right { padding-left: 18px; }
+.pl-score-left { padding-right: 14px; border-right: 1px solid rgba(255,255,255,0.12); }
+.pl-score-right { padding-left: 14px; border-left: 1px solid rgba(255,255,255,0.12); }
 
 .pl-center-emblem {
-  position: relative; z-index: 5; width: 62px; height: 62px; margin: 0 -16px;
+  position: relative; z-index: 5; width: 58px; height: 58px; margin: 0 10px;
   border-radius: 50%; background: var(--el-bg, #160b28);
   border: 3px solid var(--el-accent, #00ff87);
   box-shadow: 0 4px 14px rgba(0,0,0,0.75);

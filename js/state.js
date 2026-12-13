@@ -68,7 +68,7 @@ export function normalizeState(raw = {}, base = {}) {
 
   return {
     ...base,
-    theme: ['lente', 'premier', 'champions', 'minimal'].includes(raw.theme) ? raw.theme : (base.theme || 'lente'),
+    theme: ['lente', 'libertadores', 'mundial', 'champions', 'premier', 'minimal'].includes(raw.theme) ? raw.theme : (base.theme || 'lente'),
     layout,
     roomPin: safeStr(raw.roomPin, 12, base.roomPin || '1234'),
     homeCode: safeStr(raw.homeCode, 28, base.homeCode || 'LOCAL'),

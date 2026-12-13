@@ -312,9 +312,9 @@
       <div class="tab-pane" id="tab-titles">
         <div class="card">
           <div class="card-title">Lower Third y Ticker</div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <input type="text" id="ltTitleInput" value="Narración en Vivo">
-            <input type="text" id="ltSubInput" value="Transmisión Oficial">
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn-touch btn-purple" onclick="toggleStatsScreen()">📊 VER / OCULTAR</button>
+            <button class="btn-touch btn-red" onclick="resetStats()">↺ REINICIAR DATOS</button>
           </div>
           <button class="btn-touch btn-goal" style="width:100%; margin-bottom:10px;" onclick="toggleLowerThird()">📺 MOSTRAR LOWER THIRD</button>
           <input type="text" id="tickerInput" value="Sigue toda la emoción del fútbol en directo." style="margin-bottom:8px;">
@@ -341,10 +341,12 @@
             <div>
               <label>Estilo del Paquete</label>
               <select id="themeSelect" onchange="changeTheme()">
-                <option value="lente">El Lente del Fútbol (Animado Pro)</option>
-                <option value="premier">Premier (Alas Inclinadas)</option>
-                <option value="champions">Champions (Biselado Pro)</option>
-                <option value="minimal">Minimalista (Plano Limpio)</option>
+                <option value="lente">El Lente del Fútbol (Óptico Pro)</option>
+                <option value="libertadores">Copa Libertadores (Dorado Imperial)</option>
+                <option value="mundial">Mundial / World Cup (Onda Global)</option>
+                <option value="champions">Champions (Biselado Estelar)</option>
+                <option value="premier">Premier (Cortina Clásica)</option>
+                <option value="minimal">Minimalista (Deslizamiento Limpio)</option>
               </select>
             </div>
             <div>

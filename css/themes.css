@@ -1,14 +1,193 @@
-/* TEMA 1: PREMIER (ALAS INCLINADAS Y EMBLEMA CIRCULAR) */
-[data-theme="premier"] .pl-wing-left {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 16px 100%);
-  border-top: 1px solid rgba(255,255,255,0.3);
+/* =========================================================
+   TEMA 1: EL LENTE DEL FÚTBOL (ÓPTICO / CÁMARA PRO)
+   ========================================================= */
+[data-theme="lente"] .pl-bar-main {
+  height: 70px;
+  overflow: visible;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78));
 }
-[data-theme="premier"] .pl-wing-right {
-  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
-  border-top: 1px solid rgba(255,255,255,0.35);
+[data-theme="lente"] .pl-wing-left {
+  height: 46px;
+  padding: 0 18px 0 26px;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 2px solid var(--el-accent, #00ff87);
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="lente"] .pl-wing-right {
+  height: 46px;
+  padding: 0 26px 0 18px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.4);
+  border-bottom: 2px solid var(--el-accent, #00ff87);
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="lente"] .pl-score-box {
+  height: 46px;
+  min-width: 54px;
+  padding: 0 14px;
+  background: linear-gradient(180deg, #111827 0%, #030712 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 2px solid var(--el-accent, #00ff87);
+  font-size: 30px;
+}
+/* Separación amplia para que el aro giratorio nunca toque los dígitos */
+[data-theme="lente"] .pl-center-emblem {
+  width: 62px;
+  height: 62px;
+  margin: 0 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0f172a 58%, #020617 100%);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 0 0 3px #090d16,
+    0 0 0 5px var(--el-accent, #00ff87),
+    0 6px 18px rgba(0, 0, 0, 0.85);
+  overflow: visible;
+}
+[data-theme="lente"] .pl-center-emblem::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+[data-theme="lente"] .pl-center-emblem::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, transparent 48%);
+  pointer-events: none;
+}
+[data-theme="lente"] .pl-center-emblem img {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  border-radius: 50%;
+  position: relative;
+  z-index: 2;
+}
+.lente-brand-strip { display: none; }
+[data-theme="lente"] .lente-brand-strip {
+  display: flex; align-items: center; gap: 6px; margin-top: -4px;
+  padding: 2px 14px; background: #020617;
+  border: 1px solid var(--el-accent, #00ff87); border-radius: 99px;
+  font-size: 9px; font-weight: 900; letter-spacing: 1.4px; color: #f8fafc;
+  position: relative; z-index: 6;
+}
+.lente-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+[data-theme="lente"] .pl-clock-row { margin-top: 2px; }
+[data-theme="lente"] .pl-clock-module {
+  background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 0 0 10px 10px;
 }
 
-/* TEMA 2: CHAMPIONS (BISELADO GEOMÉTRICO + BRILLO AZUL/CIAN) */
+/* =========================================================
+   TEMA 2: COPA LIBERTADORES (DORADO IMPERIAL / CONMEBOL)
+   ========================================================= */
+[data-theme="libertadores"] .pl-bar-main {
+  height: 62px;
+  overflow: visible;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.85));
+}
+[data-theme="libertadores"] .pl-wing-left {
+  height: 48px;
+  padding: 0 18px 0 24px;
+  border-radius: 6px 0 0 6px;
+  border-top: 2px solid #facc15;
+  border-bottom: 2px solid #ca8a04;
+  border-left: 3px solid #fde047;
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="libertadores"] .pl-wing-right {
+  height: 48px;
+  padding: 0 24px 0 18px;
+  border-radius: 0 6px 6px 0;
+  border-top: 2px solid #facc15;
+  border-bottom: 2px solid #ca8a04;
+  border-right: 3px solid #fde047;
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="libertadores"] .pl-score-box {
+  height: 48px;
+  min-width: 54px;
+  background: linear-gradient(180deg, #1c1917 0%, #09090b 100%);
+  border-top: 2px solid #facc15;
+  border-bottom: 2px solid #ca8a04;
+  color: #fef08a;
+  font-size: 30px;
+}
+[data-theme="libertadores"] .pl-center-emblem {
+  width: 60px;
+  height: 60px;
+  margin: 0 10px;
+  border-radius: 14px;
+  background: radial-gradient(circle, #292524 0%, #09090b 100%);
+  border: 3px solid #facc15;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.45);
+}
+[data-theme="libertadores"] .pl-clock-module {
+  background: linear-gradient(180deg, #1c1917 0%, #09090b 100%);
+  border: 1px solid #facc15;
+  border-top: none;
+}
+[data-theme="libertadores"] .pl-period-badge { color: #fde047; }
+[data-theme="libertadores"] .pl-added-time { background: #facc15; color: #09090b; }
+
+/* =========================================================
+   TEMA 3: MUNDIAL / WORLD CUP (DINÁMICO / ONDA GLOBAL)
+   ========================================================= */
+[data-theme="mundial"] .pl-bar-main {
+  height: 60px;
+  overflow: visible;
+}
+[data-theme="mundial"] .pl-wing-left,
+[data-theme="mundial"] .pl-wing-right {
+  height: 48px;
+  transform: skewX(-12deg);
+  border-bottom: 3px solid #00f5d4;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+}
+[data-theme="mundial"] .pl-wing-left > *,
+[data-theme="mundial"] .pl-wing-right > * {
+  transform: skewX(12deg);
+}
+[data-theme="mundial"] .pl-wing-left { border-radius: 12px 2px 2px 12px; padding: 0 16px 0 22px; }
+[data-theme="mundial"] .pl-wing-right { border-radius: 2px 12px 12px 2px; padding: 0 22px 0 16px; }
+[data-theme="mundial"] .pl-score-box {
+  height: 48px;
+  min-width: 52px;
+  transform: skewX(-12deg);
+  background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+  border-bottom: 3px solid #ff006e;
+  margin: 0 2px;
+}
+[data-theme="mundial"] .pl-center-emblem {
+  width: 60px;
+  height: 60px;
+  margin: 0 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #311042 0%, #0f172a 100%);
+  border: 3px solid #00f5d4;
+  box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
+}
+[data-theme="mundial"] .pl-clock-module {
+  background: linear-gradient(90deg, #0f172a, #1e1b4b);
+  border: 1px solid #00f5d4;
+  border-radius: 99px;
+  margin-top: 4px;
+  padding: 3px 18px;
+}
+
+/* =========================================================
+   TEMA 4: CHAMPIONS (BISELADO GEOMÉTRICO / AZUL ESTELAR)
+   ========================================================= */
 [data-theme="champions"] .pl-wing-left {
   clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
   border-bottom: 2px solid #38bdf8;
@@ -20,153 +199,37 @@
 [data-theme="champions"] .pl-center-emblem {
   border-radius: 12px;
   transform: rotate(45deg);
-  width: 50px; height: 50px; margin: 0 -10px;
+  width: 48px; height: 48px; margin: 0 14px;
+  border-color: #38bdf8;
 }
 [data-theme="champions"] .pl-center-emblem img { transform: rotate(-45deg); }
 [data-theme="champions"] .pl-clock-module {
   border-radius: 0 0 4px 4px;
   border-bottom: 2px solid #38bdf8;
 }
-
-/* TEMA 3: MINIMALISTA (RECTO, LIMPIO Y MODERNO) */
-[data-theme="minimal"] .pl-wing-left {
-  clip-path: none; border-radius: 8px 0 0 8px;
-}
-[data-theme="minimal"] .pl-wing-right {
-  clip-path: none; border-radius: 0 8px 8px 0;
-}
-[data-theme="minimal"] .pl-center-emblem {
-  width: 44px; height: 48px; margin: 0; border-radius: 0; border: none;
-  border-left: 1px solid rgba(255,255,255,0.18); border-right: 1px solid rgba(255,255,255,0.18);
-}
-[data-theme="minimal"] .pl-score-left, [data-theme="minimal"] .pl-score-right { padding: 0 10px; }
-[data-theme="minimal"] .pl-clock-module { border-radius: 6px; margin-top: 4px; border: 1px solid rgba(255,255,255,0.2); }
+[data-theme="champions"] .pl-period-badge { color: #38bdf8; }
 
 /* =========================================================
-   TEMA 4: EL LENTE DEL FÚTBOL (EXCLUSIVO DEL CANAL)
+   TEMA 5: PREMIER (ALAS INCLINADAS CLÁSICAS)
    ========================================================= */
-[data-theme="lente"] .pl-bar-main {
-  height: 68px;
-  overflow: visible;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78));
+[data-theme="premier"] .pl-wing-left {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 16px 100%);
+  border-top: 1px solid rgba(255,255,255,0.3);
+}
+[data-theme="premier"] .pl-wing-right {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  border-top: 1px solid rgba(255,255,255,0.35);
 }
 
-[data-theme="lente"] .pl-wing-left {
-  height: 46px;
-  padding: 0 18px 0 26px;
-  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
-  border-top: 2px solid rgba(255, 255, 255, 0.35);
-  border-bottom: 2px solid var(--el-accent, #00ff87);
-  position: relative;
-  overflow: hidden;
+/* =========================================================
+   TEMA 6: MINIMALISTA (RECTO Y LIMPIO)
+   ========================================================= */
+[data-theme="minimal"] .pl-wing-left { clip-path: none; border-radius: 8px 0 0 8px; }
+[data-theme="minimal"] .pl-wing-right { clip-path: none; border-radius: 0 8px 8px 0; }
+[data-theme="minimal"] .pl-center-emblem {
+  width: 48px; height: 48px; margin: 0 6px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.22);
 }
-
-[data-theme="lente"] .pl-wing-right {
-  height: 46px;
-  padding: 0 26px 0 18px;
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
-  border-top: 2px solid rgba(255, 255, 255, 0.4);
-  border-bottom: 2px solid var(--el-accent, #00ff87);
-  position: relative;
-  overflow: hidden;
-}
-
-[data-theme="lente"] .pl-score-box {
-  height: 46px;
-  min-width: 48px;
-  background: linear-gradient(180deg, #111827 0%, #030712 100%);
-  border-top: 2px solid rgba(255, 255, 255, 0.25);
-  border-bottom: 2px solid var(--el-accent, #00ff87);
-  font-size: 30px;
-}
-[data-theme="lente"] .pl-score-left { padding-right: 22px; }
-[data-theme="lente"] .pl-score-right { padding-left: 22px; }
-
-/* EMBLEMA CENTRAL TIPO LENTE ÓPTICO CON TU LOGO */
-[data-theme="lente"] .pl-center-emblem {
-  width: 68px;
-  height: 68px;
-  margin: 0 -18px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #0f172a 58%, #020617 100%);
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  box-shadow:
-    0 0 0 4px #090d16,
-    0 0 0 6px var(--el-accent, #00ff87),
-    0 6px 18px rgba(0, 0, 0, 0.85);
-  overflow: visible;
-}
-
-/* ARO DE OBTURADOR GIRATORIO */
-[data-theme="lente"] .pl-center-emblem::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 2px dashed rgba(255, 255, 255, 0.55);
-  pointer-events: none;
-}
-
-/* DESTELLO DE CRISTAL SOBRE EL LENTE */
-[data-theme="lente"] .pl-center-emblem::after {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, transparent 48%);
-  pointer-events: none;
-}
-
-[data-theme="lente"] .pl-center-emblem img {
-  width: 84%;
-  height: 84%;
-  object-fit: contain;
-  border-radius: 50%;
-  position: relative;
-  z-index: 2;
-}
-
-/* CINTILLO DE MARCA + MÓDULO DE RELOJ */
-.lente-brand-strip {
-  display: none;
-}
-[data-theme="lente"] .lente-brand-strip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: -6px;
-  padding: 2px 14px;
-  background: #020617;
-  border: 1px solid var(--el-accent, #00ff87);
-  border-radius: 99px;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 1.4px;
-  color: #f8fafc;
-  text-transform: uppercase;
-  position: relative;
-  z-index: 6;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
-}
-.lente-live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ef4444;
-  box-shadow: 0 0 8px #ef4444;
-}
-
-[data-theme="lente"] .pl-clock-row {
-  margin-top: 2px;
-}
-[data-theme="lente"] .pl-clock-module {
-  background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 0 0 10px 10px;
-  padding: 3px 16px 4px;
-}
-
-[data-theme="lente"] .goal-sweep-fx {
-  top: 11px;
-  bottom: 11px;
+[data-theme="minimal"] .pl-clock-module {
+  border-radius: 6px; margin-top: 4px; border: 1px solid rgba(255,255,255,0.2);
 }

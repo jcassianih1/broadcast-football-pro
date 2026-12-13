@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v3.1.0';
+const CACHE_VERSION = 'v3.2.0';
 const CACHE_NAME = `futbol-broadcast-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   '/',

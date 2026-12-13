@@ -169,26 +169,39 @@ window.addGoal = (side) => {
   const teamName = side === 'home' ? state.homeCode : state.awayCode;
   const scorer = document.getElementById('scorerManual').value.trim() || document.getElementById('scorerSelect').value || 'Gol del Encuentro';
   document.getElementById('scorerManual').value = '';
-  if (sync.isCloudActive) sync.atomicIncrement(field, 1, 0, 99);
-  patch({
-    [field]: state[field] + 1,
-    sbAlert: {
-      ts: Date.now(),
-      isGoal: true,
-      sweepColor: side === 'home' ? state.homeC2 : state.awayC1,
-      color: '#00ff87',
-      tag: `¡GOOOL DE ${teamName}!`,
-      main: scorer,
-      sub: `Minuto ${getMatchMinuteLabel(state)}'`
-    }
-  }, `Gol ${teamName} (${scorer})`);
+
+  const alertPayload = {
+    ts: Date.now(),
+    isGoal: true,
+    sweepColor: side === 'home' ? state.homeC2 : state.awayC1,
+    color: '#00ff87',
+    tag: `¡GOOOL DE ${teamName}!`,
+    main: scorer,
+    sub: `Minuto ${getMatchMinuteLabel(state)}'`
+  };
+
+  if (sync.isCloudActive) {
+    state = normalizeState({ ...state, [field]: Math.min(99, state[field] + 1), sbAlert: alertPayload }, state);
+    renderAll();
+    sync.atomicIncrement(field, 1, 0, 99);
+    sync.patchState({ sbAlert: alertPayload }, state.roomPin, `Gol ${teamName} (${scorer})`, state.auditLog);
+  } else {
+    patch({ [field]: Math.min(99, state[field] + 1), sbAlert: alertPayload }, `Gol ${teamName} (${scorer})`);
+  }
   setTimeout(() => renderAll(), 5600);
 };
 
 window.changeScore = (side, d) => {
   const field = side === 'home' ? 'homeScore' : 'awayScore';
-  if (sync.isCloudActive) sync.atomicIncrement(field, d, 0, 99);
-  patch({ [field]: Math.max(0, state[field] + d) }, `Ajuste ${side}`);
+  const nextVal = Math.min(99, Math.max(0, state[field] + d));
+  if (sync.isCloudActive) {
+    state = normalizeState({ ...state, [field]: nextVal }, state);
+    renderAll();
+    sync.atomicIncrement(field, d, 0, 99);
+    sync.patchState({}, state.roomPin, `Ajuste ${side} (${d > 0 ? '+1' : '-1'})`, state.auditLog);
+  } else {
+    patch({ [field]: nextVal }, `Ajuste ${side}`);
+  }
 };
 
 window.toggleClock = () => {
@@ -241,17 +254,29 @@ window.triggerEvent = (type) => {
   const player = document.getElementById('eventPlayerInput').value.trim() || (side === 'home' ? state.homeCode : state.awayCode);
   const isRed = type === 'ROJA';
   const redField = side === 'home' ? 'homeRed' : 'awayRed';
-  if (isRed && sync.isCloudActive) sync.atomicIncrement(redField, 1, 0, 5);
-  patch({
-    ...(isRed ? { [redField]: Math.min(5, state[redField] + 1) } : {}),
-    sbAlert: {
-      ts: Date.now(), color: isRed ? '#ef4444' : '#facc15',
-      tag: `TARJETA ${type} — ${side === 'home' ? state.homeCode : state.awayCode}`,
-      main: player, sub: `Minuto ${getMatchMinuteLabel(state)}'`
-    }
-  }, `Tarjeta ${type}: ${player}`);
+
+  const alertPayload = {
+    ts: Date.now(),
+    color: isRed ? '#ef4444' : '#facc15',
+    tag: `TARJETA ${type} — ${side === 'home' ? state.homeCode : state.awayCode}`,
+    main: player,
+    sub: `Minuto ${getMatchMinuteLabel(state)}'`
+  };
+
+  if (isRed && sync.isCloudActive) {
+    state = normalizeState({ ...state, [redField]: Math.min(5, state[redField] + 1), sbAlert: alertPayload }, state);
+    renderAll();
+    sync.atomicIncrement(redField, 1, 0, 5);
+    sync.patchState({ sbAlert: alertPayload }, state.roomPin, `Tarjeta ROJA: ${player}`, state.auditLog);
+  } else {
+    patch({
+      ...(isRed ? { [redField]: Math.min(5, state[redField] + 1) } : {}),
+      sbAlert: alertPayload
+    }, `Tarjeta ${type}: ${player}`);
+  }
   setTimeout(() => renderAll(), 5600);
 };
+
 window.resetReds = () => patch({ homeRed: 0, awayRed: 0 });
 
 window.triggerSub = () => {
@@ -351,6 +376,14 @@ window.toggleLowerThird = () => patch({
 });
 window.toggleTicker = () => patch({ tickerText: document.getElementById('tickerInput').value, tickerVisible: !state.tickerVisible });
 window.toggleStatsScreen = () => patch({ statsVisible: !state.statsVisible });
+window.resetStats = () => {
+  const cleanStats = { possession: 50, shots: [0, 0], onTarget: [0, 0], corners: [0, 0], fouls: [0, 0] };
+  document.getElementById('possessionSlider').value = 50;
+  document.getElementById('posValLabel').textContent = '50';
+  document.getElementById('posAwayLabel').textContent = '50';
+  patch({ stats: cleanStats }, 'Estadísticas reiniciadas');
+};
+
 
 window.addVideoClip = () => {
   const url = document.getElementById('vidExternalUrl').value.trim();
