@@ -16,7 +16,7 @@ import { getDatabase, ref, update, onValue, runTransaction } from "https://www.g
 
 export function createSyncEngine(matchId, onRemoteUpdate, onStatusChange) {
   const localChannel = new BroadcastChannel(`futbol_pro_${matchId}`);
-  const isConfigured = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "AIzaSyBWT549Cdce3a8hZMhtpoMwfJxm5fkt4lY";
+  const isConfigured = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.apiKey.includes("AIzaSyBWT549Cdce3a8hZMhtpoMwfJxm5fkt4lY"));
   const operatorId = sessionStorage.getItem('op_id') || ('OP-' + Math.random().toString(36).slice(2, 6).toUpperCase());
   sessionStorage.setItem('op_id', operatorId);
 
