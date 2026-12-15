@@ -39,7 +39,8 @@ if (saved) state = normalizeState(saved, state);
 function patch(partial, logText = null) {
   state = normalizeState({ ...state, ...partial }, state);
   renderAll();
-  sync.patchState(partial, state.roomPin, logText, state.auditLog);
+  const nextLog = sync.patchState(partial, state.roomPin, logText, state.auditLog);
+  if (logText && Array.isArray(nextLog)) state = { ...state, auditLog: nextLog };
 }
 
 function renderAll() {
@@ -56,6 +57,15 @@ function renderAll() {
 setInterval(() => {
   document.getElementById('clockOut').textContent = formatMMSS(getElapsedSeconds(state));
   tickBrbCountdown(state, () => { if (mode !== 'output') patch({ activeVideo: null }); });
+}, 500);
+
+// En OBS/output no hay acciones del operador que disparen re-render al expirar la alerta.
+// Este "heartbeat" asegura que el scorebug la oculte cuando vence su TTL (sin bucle de renders).
+setInterval(() => {
+  if (state.sbAlert && Date.now() - state.sbAlert.ts >= 5500) {
+    state = { ...state, sbAlert: null };
+    renderAll();
+  }
 }, 500);
 
 function hydrateInputs() {
@@ -78,6 +88,9 @@ function hydrateInputs() {
   document.getElementById('h2hMetaIn').value = state.h2hMeta;
   document.getElementById('sponsorTextIn').value = state.sponsorBannerText;
   document.getElementById('roomPinInput').value = state.roomPin;
+  document.getElementById('ltTitleInput').value = state.ltTitle;
+  document.getElementById('ltSubInput').value = state.ltSub;
+  document.getElementById('tickerInput').value = state.tickerText;
   document.getElementById('possessionSlider').value = state.stats.possession;
   document.getElementById('posValLabel').textContent = state.stats.possession;
   document.getElementById('posAwayLabel').textContent = 100 - state.stats.possession;
@@ -209,7 +222,7 @@ window.toggleClock = () => {
   else patch({ running: false, clockBaseSeconds: getElapsedSeconds(state), clockStartedAt: null }, 'Reloj pausado');
   hydrateInputs();
 };
-window.resetClock = () => patch({ running: false, clockBaseSeconds: 0, clockStartedAt: null }, 'Reloj reiniciado');
+window.resetClock = () => { patch({ running: false, clockBaseSeconds: 0, clockStartedAt: null }, 'Reloj reiniciado'); hydrateInputs(); };
 window.toggleScorebug = () => patch({ scorebugVisible: !state.scorebugVisible });
 
 window.setManualMinute = () => {
@@ -370,8 +383,8 @@ function buildStatsControls() {
 }
 
 window.toggleLowerThird = () => patch({
-  ltTitle: document.getElementById('ltTitleInput').value,
-  ltSub: document.getElementById('ltSubInput').value,
+  ltTitle: document.getElementById('ltTitleInput').value.trim() || 'Narración en Vivo',
+  ltSub: document.getElementById('ltSubInput').value.trim() || '',
   ltVisible: !state.ltVisible
 });
 window.toggleTicker = () => patch({ tickerText: document.getElementById('tickerInput').value, tickerVisible: !state.tickerVisible });
@@ -407,15 +420,16 @@ function renderVideoList() {
   if (!box) return;
   box.replaceChildren();
   state.videos.forEach((clip) => {
+    if (!clip || typeof clip !== 'object') return;
     const item = document.createElement('div');
     item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#1d2233; padding:8px 12px; border-radius:9px;';
     const info = document.createElement('div');
-    const t = document.createElement('div'); t.style.cssText = 'font-size:13px; font-weight:800;'; t.textContent = clip.name;
-    const sub = document.createElement('div'); sub.style.cssText = 'font-size:11px; color:#94a3b8;'; sub.textContent = `${clip.type.toUpperCase()} | Chroma: ${clip.chroma}`;
+    const t = document.createElement('div'); t.style.cssText = 'font-size:13px; font-weight:800;'; t.textContent = clip.name || 'Clip';
+    const sub = document.createElement('div'); sub.style.cssText = 'font-size:11px; color:#94a3b8;'; sub.textContent = `${String(clip.type || 'clip').toUpperCase()} | Chroma: ${clip.chroma || 'none'}`;
     info.append(t, sub);
     const playBtn = document.createElement('button');
     playBtn.className = 'btn-top accent'; playBtn.textContent = '▶ DISPARAR';
-    playBtn.onclick = () => patch({ activeVideo: { ...clip, ts: Date.now(), brbEndAt: Date.now() + (clip.brbMins || 5) * 60000 } }, `Video: ${clip.name}`);
+    playBtn.onclick = () => patch({ activeVideo: { ...clip, ts: Date.now(), brbEndAt: Date.now() + (clip.brbMins || 5) * 60000 } }, `Video: ${clip.name || 'Clip'}`);
     item.append(info, playBtn);
     box.appendChild(item);
   });
@@ -439,6 +453,6 @@ buildStatsControls();
 hydrateInputs();
 renderAll();
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && mode !== 'output') {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }

@@ -20,6 +20,8 @@ const DEFAULT_ROSTER_AWAY = ['1 - Arquero', '2 - Defensa', '4 - Defensa', '5 - D
 export function isSafeAssetUrl(rawUrl) {
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
   const u = rawUrl.trim();
+  // Allow same-origin relative assets like /logos/x.png, but block protocol-relative URLs (//evil.com).
+  if (u.startsWith('//')) return false;
   if (u.startsWith('/')) return true;
   if (/^data:image\/(webp|png|jpeg);base64,/i.test(u) && u.length < 48000) return true;
   try {
@@ -66,6 +68,65 @@ export function normalizeState(raw = {}, base = {}) {
       : fbList
   });
 
+  const allowedFonts = ["'Montserrat', sans-serif", "'Oswald', sans-serif", "'Roboto Condensed', sans-serif", "'Bebas Neue', sans-serif"];
+  const scoreFont = allowedFonts.includes(raw.scoreFont)
+    ? raw.scoreFont
+    : (allowedFonts.includes(base.scoreFont) ? base.scoreFont : "'Montserrat', sans-serif");
+
+  // IMPORTANT: empty array must propagate (RTDB omits empty arrays). Do NOT fall back to base.sponsors.
+  const sponsors = Array.isArray(raw.sponsors) ? raw.sponsors.filter(isSafeAssetUrl).slice(0, 12) : [];
+
+  const rawStart = raw.clockStartedAt;
+  const clockStartedAt = (typeof rawStart === 'number' && Number.isFinite(rawStart) && rawStart > 0 && rawStart < Date.now() + 3600000)
+    ? rawStart
+    : null;
+
+  const videos = Array.isArray(raw.videos)
+    ? raw.videos.slice(0, 20).filter(v => v && typeof v === 'object' && typeof v.url === 'string' && isSafeAssetUrl(v.url)).map(v => ({
+        id: typeof v.id === 'string' ? v.id.slice(0, 40) : ('v_' + Date.now()),
+        name: safeStr(v.name, 60, 'Clip'),
+        type: ['stinger', 'loop', 'brb'].includes(v.type) ? v.type : 'stinger',
+        chroma: ['none', 'green', 'blue'].includes(v.chroma) ? v.chroma : 'none',
+        url: v.url.trim(),
+        brbMins: clamp(v.brbMins, 1, 60, 5)
+      }))
+    : [];
+
+  const normActiveVideo = (v) => {
+    if (!v || typeof v !== 'object' || typeof v.url !== 'string' || !isSafeAssetUrl(v.url)) return null;
+    return {
+      id: typeof v.id === 'string' ? v.id.slice(0, 40) : '',
+      name: safeStr(v.name, 60, 'Clip'),
+      type: ['stinger', 'loop', 'brb'].includes(v.type) ? v.type : 'stinger',
+      chroma: ['none', 'green', 'blue'].includes(v.chroma) ? v.chroma : 'none',
+      url: v.url.trim(),
+      brbMins: clamp(v.brbMins, 1, 60, 5),
+      ts: typeof v.ts === 'number' ? v.ts : 0,
+      brbEndAt: typeof v.brbEndAt === 'number' ? v.brbEndAt : 0
+    };
+  };
+
+  const normAlert = (a) => {
+    if (!a || typeof a !== 'object') return null;
+    return {
+      ts: typeof a.ts === 'number' ? a.ts : 0,
+      isGoal: Boolean(a.isGoal),
+      sweepColor: safeHex(a.sweepColor, '#00ff87'),
+      color: typeof a.color === 'string' ? a.color.slice(0, 20) : '#00ff87',
+      tag: safeStr(a.tag, 60, ''),
+      main: safeStr(a.main, 80, ''),
+      sub: safeStr(a.sub, 60, '')
+    };
+  };
+
+  const auditLog = Array.isArray(raw.auditLog)
+    ? raw.auditLog.filter(e => e && typeof e === 'object').slice(-15).map(e => ({
+        op: safeStr(e.op, 20, 'OP'),
+        msg: safeStr(e.msg, 120, ''),
+        at: safeStr(e.at, 20, '')
+      }))
+    : [];
+
   return {
     ...base,
     theme: ['lente', 'libertadores', 'mundial', 'champions', 'premier', 'minimal'].includes(raw.theme) ? raw.theme : (base.theme || 'lente'),
@@ -77,11 +138,11 @@ export function normalizeState(raw = {}, base = {}) {
     homeC2: safeHex(raw.homeC2, base.homeC2 || '#1d4ed8'),
     awayC1: safeHex(raw.awayC1, base.awayC1 || '#eab308'),
     awayC2: safeHex(raw.awayC2, base.awayC2 || '#fde047'),
-    scoreFont: safeStr(raw.scoreFont, 60, base.scoreFont || "'Montserrat', sans-serif"),
+    scoreFont,
     homeScore: clamp(raw.homeScore, 0, 99, base.homeScore ?? 0),
     awayScore: clamp(raw.awayScore, 0, 99, base.awayScore ?? 0),
     aggHome: clamp(raw.aggHome, 0, 99, base.aggHome ?? 0),
-    aggAway: clamp(raw.aggAway, 0, 99, base.aggAway ?? 0),
+    aggAway: clamp(raw.awayAway ?? raw.aggAway, 0, 99, base.aggAway ?? 0),
     aggVisible: Boolean(raw.aggVisible),
     homeRed: clamp(raw.homeRed, 0, 5, base.homeRed ?? 0),
     awayRed: clamp(raw.awayRed, 0, 5, base.awayRed ?? 0),
@@ -90,7 +151,7 @@ export function normalizeState(raw = {}, base = {}) {
     penAway: Array.isArray(raw.penAway) ? raw.penAway.filter(x => x === 'goal' || x === 'miss').slice(0, 15) : [],
     period: ['1T', 'HT', '2T', 'TE', 'PEN', 'FT'].includes(raw.period) ? raw.period : '1T',
     clockBaseSeconds: clamp(raw.clockBaseSeconds, 0, 9000, base.clockBaseSeconds ?? 0),
-    clockStartedAt: typeof raw.clockStartedAt === 'number' ? raw.clockStartedAt : null,
+    clockStartedAt,
     running: Boolean(raw.running),
     addedTime: clamp(raw.addedTime, 0, 20, base.addedTime ?? 0),
     scorebugVisible: raw.scorebugVisible !== undefined ? Boolean(raw.scorebugVisible) : true,
@@ -98,13 +159,13 @@ export function normalizeState(raw = {}, base = {}) {
     brandLogo: safeImg(raw.brandLogo, base.brandLogo || '/logos/el-lente-del-futbol.png'),
     homeCrest: safeImg(raw.homeCrest, base.homeCrest || ''),
     awayCrest: safeImg(raw.awayCrest, base.awayCrest || ''),
-    sponsors: Array.isArray(raw.sponsors) ? raw.sponsors.filter(isSafeAssetUrl).slice(0, 12) : (base.sponsors || []),
-    sponsorIdx: clamp(raw.sponsorIdx, 0, 11, 0),
+    sponsors,
+    sponsorIdx: sponsors.length ? clamp(raw.sponsorIdx, 0, sponsors.length - 1, 0) : 0,
     sponsorCornerVis: Boolean(raw.sponsorCornerVis),
     sponsorBannerVis: Boolean(raw.sponsorBannerVis),
     sponsorAutoRotate: Boolean(raw.sponsorAutoRotate),
     sponsorBannerText: safeStr(raw.sponsorBannerText, 80, 'Patrocinador Oficial'),
-    sbAlert: (raw.sbAlert && typeof raw.sbAlert === 'object') ? raw.sbAlert : null,
+    sbAlert: normAlert(raw.sbAlert),
     h2hVisible: Boolean(raw.h2hVisible),
     h2hTourney: safeStr(raw.h2hTourney, 50, 'TORNEO OFICIAL'),
     h2hMeta: safeStr(raw.h2hMeta, 80, 'Estadio Principal • 16:00'),
@@ -127,8 +188,8 @@ export function normalizeState(raw = {}, base = {}) {
       corners: safePair(rawStats.corners),
       fouls: safePair(rawStats.fouls)
     },
-    videos: Array.isArray(raw.videos) ? raw.videos.slice(0, 20) : [],
-    activeVideo: (raw.activeVideo && typeof raw.activeVideo === 'object') ? raw.activeVideo : null,
-    auditLog: Array.isArray(raw.auditLog) ? raw.auditLog.slice(-15) : []
+    videos,
+    activeVideo: normActiveVideo(raw.activeVideo),
+    auditLog
   };
 }

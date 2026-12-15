@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v3.2.0';
+const CACHE_VERSION = 'v3.2.1';
 const CACHE_NAME = `futbol-broadcast-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   '/',
@@ -39,23 +39,37 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  const url = new URL(event.request.url);
+  // No tocar terceros (gstatic/firebase/fonts) ni videos/rangos: evitan errores 206 y cache inflado.
+  if (url.origin !== self.location.origin) return;
+  if (event.request.headers.has('range') || url.pathname.startsWith('/videos/')) return;
+
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          if (res && res.ok) {
+            const clone = res.clone();
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)));
+          }
           return res;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(async () => {
+          const cached = await caches.match(event.request, { ignoreSearch: true });
+          return cached || caches.match('/index.html');
+        })
     );
     return;
   }
+
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)));
+        }
         return res;
       })
       .catch(() => caches.match(event.request))

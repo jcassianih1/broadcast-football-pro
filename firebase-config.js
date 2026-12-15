@@ -15,10 +15,18 @@ import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/1
 import { getDatabase, ref, update, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 export function createSyncEngine(matchId, onRemoteUpdate, onStatusChange) {
-  const localChannel = new BroadcastChannel(`futbol_pro_${matchId}`);
+  const localChannel = ('BroadcastChannel' in window)
+    ? new BroadcastChannel(`futbol_pro_${matchId}`)
+    : { postMessage() {}, onmessage: null };
+
+  const safeParse = (s) => { try { return JSON.parse(s); } catch { return null; } };
+  const safeSet = (key, value) => {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* cuota/privado: ignorar */ }
+  };
+
   const isConfigured = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.apiKey.includes("AIzaSyBWT549Cdce3a8hZMhtpoMwfJxm5fkt4lY"));
   const operatorId = sessionStorage.getItem('op_id') || ('OP-' + Math.random().toString(36).slice(2, 6).toUpperCase());
-  sessionStorage.setItem('op_id', operatorId);
+  try { sessionStorage.setItem('op_id', operatorId); } catch {}
 
   let db = null;
   let matchRef = null;
@@ -60,25 +68,26 @@ export function createSyncEngine(matchId, onRemoteUpdate, onStatusChange) {
         _ts: Date.now()
       };
 
-      const current = JSON.parse(localStorage.getItem(`futbol_state_${matchId}`) || '{}');
+      const current = safeParse(localStorage.getItem(`futbol_state_${matchId}`)) || {};
       const merged = { ...current, ...payload };
-      localStorage.setItem(`futbol_state_${matchId}`, JSON.stringify(merged));
-      localChannel.postMessage(merged);
+      safeSet(`futbol_state_${matchId}`, merged);
+      try { localChannel.postMessage(merged); } catch {}
 
       if (matchRef) {
         update(matchRef, payload).catch(() => onStatusChange?.('pin-rejected'));
       }
+      return nextLog;
     },
     atomicIncrement(field, delta, min = 0, max = 99) {
       if (!matchRef) return;
       runTransaction(ref(db, `matches/${matchId}/${field}`), (val) => {
         const base = typeof val === 'number' ? val : 0;
         return Math.min(max, Math.max(min, base + delta));
-      });
+      }).catch(() => onStatusChange?.('permission-denied'));
     },
     loadInitial() {
       const saved = localStorage.getItem(`futbol_state_${matchId}`);
-      return saved ? JSON.parse(saved) : null;
+      return saved ? safeParse(saved) : null;
     }
   };
 }

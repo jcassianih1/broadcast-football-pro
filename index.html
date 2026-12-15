@@ -312,10 +312,8 @@
       <div class="tab-pane" id="tab-titles">
         <div class="card">
           <div class="card-title">Lower Third y Ticker</div>
-          <div class="grid-2" style="margin-top:10px;">
-            <button class="btn-touch btn-purple" onclick="toggleStatsScreen()">📊 VER / OCULTAR</button>
-            <button class="btn-touch btn-red" onclick="resetStats()">↺ REINICIAR DATOS</button>
-          </div>
+          <input type="text" id="ltTitleInput" value="Narración en Vivo" placeholder="Título (ej. Narración en Vivo)" style="margin-bottom:8px;">
+          <input type="text" id="ltSubInput" value="Transmisión Oficial" placeholder="Subtítulo (ej. Transmisión Oficial)" style="margin-bottom:10px;">
           <button class="btn-touch btn-goal" style="width:100%; margin-bottom:10px;" onclick="toggleLowerThird()">📺 MOSTRAR LOWER THIRD</button>
           <input type="text" id="tickerInput" value="Sigue toda la emoción del fútbol en directo." style="margin-bottom:8px;">
           <button class="btn-touch" style="width:100%;" onclick="toggleTicker()">📰 ACTIVAR TICKER</button>
@@ -325,7 +323,10 @@
           <label>Posesión Local: <span id="posValLabel">50</span>% — Visitante: <span id="posAwayLabel">50</span>%</label>
           <input type="range" id="possessionSlider" min="5" max="95" value="50" oninput="updatePossession(this.value)" style="margin-bottom:10px;">
           <div id="statsControlsContainer"></div>
-          <button class="btn-touch btn-purple" style="width:100%; margin-top:10px;" onclick="toggleStatsScreen()">📊 VER / OCULTAR ESTADÍSTICAS</button>
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn-touch btn-purple" onclick="toggleStatsScreen()">📊 VER / OCULTAR</button>
+            <button class="btn-touch btn-red" onclick="resetStats()">↺ REINICIAR DATOS</button>
+          </div>
         </div>
         <div class="card">
           <div class="card-title">Historial de Operadores</div>
