@@ -7,15 +7,23 @@ import { applyElementLayouts, renderAuxiliaryOverlays } from './render-pitch.js'
 import { syncVideoOverlay, tickBrbCountdown } from './video-engine.js';
 
 const params = new URLSearchParams(window.location.search);
-const mode = params.get('mode') || 'control';
-const layer = params.get('layer') || 'all';
-const matchId = (params.get('match') || 'principal').replace(/[^a-zA-Z0-9_-]/g, '');
+const path = (location.pathname.replace(/\/+$/, '') || '/');
+const mode = params.get('mode') || ((path === '/output' || path.startsWith('/obs/')) ? 'output' : 'control');
+const layer = params.get('layer') || (path === '/obs/score' ? 'score' : path === '/obs/lineup' ? 'lineup' : path === '/obs/h2h' ? 'h2h' : 'all');
+const matchId = (params.get('match') || 'principal').replace(/[^a-zA-Z0-9_-]/g, '') || 'principal';
 
-if (mode === 'output') document.body.classList.add('output-mode');
+if (mode === 'output') {
+  document.body.classList.add('output-mode');
+  document.documentElement.style.background = 'transparent';
+  document.body.style.background = 'transparent';
+}
 if (['score', 'lineup', 'h2h'].includes(layer)) document.body.classList.add(`layer-${layer}`);
-document.getElementById('matchRoomLabel').textContent = `SALA: ${matchId}`;
+const roomLabel = document.getElementById('matchRoomLabel');
+if (roomLabel) roomLabel.textContent = `SALA: ${matchId}`;
 
-let state = normalizeState({ roomPin: sessionStorage.getItem(`pin_${matchId}`) || '1234' });
+const safeGet = (k) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+const safeSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch {} };
+let state = normalizeState({ roomPin: safeGet(`pin_${matchId}`) || '1234' });
 
 const sync = createSyncEngine(
   matchId,
@@ -233,7 +241,7 @@ window.setManualMinute = () => {
 
 window.updateRoomPin = () => {
   const p = document.getElementById('roomPinInput').value.trim() || '1234';
-  sessionStorage.setItem(`pin_${matchId}`, p);
+  safeSet(`pin_${matchId}`, p);
   patch({ roomPin: p });
 };
 
@@ -453,6 +461,13 @@ buildStatsControls();
 hydrateInputs();
 renderAll();
 
-if ('serviceWorker' in navigator && mode !== 'output') {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  if (mode === 'output') {
+    // En OBS/Streamlabs evitar SW viejo que sirva archivos rotos o interfiera con transparencia/carga.
+    navigator.serviceWorker.getRegistrations?.().then((regs) => {
+      regs.forEach((r) => r.unregister().catch(() => {}));
+    }).catch(() => {});
+  } else {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
 }

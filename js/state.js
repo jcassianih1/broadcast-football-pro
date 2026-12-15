@@ -77,9 +77,11 @@ export function normalizeState(raw = {}, base = {}) {
   const sponsors = Array.isArray(raw.sponsors) ? raw.sponsors.filter(isSafeAssetUrl).slice(0, 12) : [];
 
   const rawStart = raw.clockStartedAt;
-  const clockStartedAt = (typeof rawStart === 'number' && Number.isFinite(rawStart) && rawStart > 0 && rawStart < Date.now() + 3600000)
+  let clockStartedAt = (typeof rawStart === 'number' && Number.isFinite(rawStart) && rawStart > 0 && rawStart < Date.now() + 86400000)
     ? rawStart
     : null;
+  // Desfase de reloj entre dispositivos: si el emisor está "adelantado", evitar que el reloj se congele.
+  if (clockStartedAt !== null && clockStartedAt > Date.now()) clockStartedAt = Date.now();
 
   const videos = Array.isArray(raw.videos)
     ? raw.videos.slice(0, 20).filter(v => v && typeof v === 'object' && typeof v.url === 'string' && isSafeAssetUrl(v.url)).map(v => ({

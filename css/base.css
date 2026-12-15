@@ -19,6 +19,8 @@ body {
 }
 
 /* MODO OUTPUT Y CAPAS OBS */
+html.output-mode,
+html.output-mode body,
 body.output-mode { background: transparent !important; overflow: hidden; }
 body.output-mode .control-shell { display: none !important; }
 body.output-mode .stage-wrapper {

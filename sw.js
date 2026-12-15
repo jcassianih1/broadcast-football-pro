@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v3.2.1';
+const CACHE_VERSION = 'v3.2.2';
 const CACHE_NAME = `futbol-broadcast-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   '/',
@@ -46,6 +46,12 @@ self.addEventListener('fetch', (event) => {
   if (event.request.headers.has('range') || url.pathname.startsWith('/videos/')) return;
 
   if (event.request.mode === 'navigate') {
+    const isOutput = url.pathname === '/output' || url.pathname.startsWith('/obs/') || url.searchParams.get('mode') === 'output';
+    // Output/OBS: nunca cachear la navegación (evita HTML viejo en Streamlabs y problemas de transparencia).
+    if (isOutput) {
+      event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(() => caches.match('/index.html')));
+      return;
+    }
     event.respondWith(
       fetch(event.request)
         .then((res) => {
@@ -56,7 +62,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(async () => {
-          const cached = await caches.match(event.request, { ignoreSearch: true });
+          const cached = await caches.match(event.request);
           return cached || caches.match('/index.html');
         })
     );

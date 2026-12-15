@@ -12,6 +12,38 @@
   <link rel="stylesheet" href="/css/themes.css" />
 </head>
 <body>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var path = location.pathname.replace(/\/+$/, '') || '/';
+      var mode = p.get('mode');
+      var layer = p.get('layer');
+      if (!mode) {
+        if (path === '/output' || path.indexOf('/obs/') === 0) mode = 'output';
+        else mode = 'control';
+      }
+      if (!layer) {
+        if (path === '/obs/score') layer = 'score';
+        else if (path === '/obs/lineup') layer = 'lineup';
+        else if (path === '/obs/h2h') layer = 'h2h';
+      }
+      if (mode === 'output') {
+        document.documentElement.classList.add('output-mode');
+        document.documentElement.style.background = 'transparent';
+        document.body.style.background = 'transparent';
+        document.body.classList.add('output-mode');
+        // Romper deadlock de SW viejo en Streamlabs/OBS: desregistrar aunque el módulo JS falle.
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) { r.unregister().catch(function () {}); });
+          }).catch(function () {});
+        }
+      }
+      if (layer === 'score' || layer === 'lineup' || layer === 'h2h') {
+        document.body.classList.add('layer-' + layer);
+      }
+    })();
+  </script>
 
   <!-- LIENZO DE SALIDA -->
   <div class="stage-wrapper" id="stageWrapper" data-theme="lente">
