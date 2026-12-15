@@ -1,13 +1,31 @@
 {
   "rules": {
+    "match_pins": {
+      "$matchId": {
+        ".read": false,
+        ".write": "auth != null && (!data.exists() || data.child('ownerUid').val() === auth.uid)",
+        "ownerUid": { ".validate": "newData.val() === auth.uid" },
+        "pin": { ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 12" }
+      }
+    },
+    "operators": {
+      "$matchId": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && newData.child('pin').isString() && newData.child('active').val() === true && (!root.child('match_pins').child($matchId).exists() || root.child('match_pins').child($matchId).child('pin').val() === newData.child('pin').val())"
+        }
+      }
+    },
     "matches": {
       "$matchId": {
         ".read": true,
-        ".write": "auth != null && (!data.exists() || data.child('roomPin').val() === newData.child('roomPin').val())",
+        ".write": "auth != null && root.child('operators').child($matchId).child(auth.uid).child('active').val() === true && root.child('operators').child($matchId).child(auth.uid).child('pin').val() === root.child('match_pins').child($matchId).child('pin').val()",
         "homeScore": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99" },
         "awayScore": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99" },
         "homeRed":   { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" },
-        "awayRed":   { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" }
+        "awayRed":   { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5" },
+        "homeCode":  { ".validate": "newData.isString() && newData.val().length <= 32" },
+        "awayCode":  { ".validate": "newData.isString() && newData.val().length <= 32" }
       }
     }
   }

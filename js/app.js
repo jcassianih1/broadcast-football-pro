@@ -27,6 +27,7 @@ let state = normalizeState({ roomPin: safeGet(`pin_${matchId}`) || '1234' });
 
 const sync = createSyncEngine(
   matchId,
+  mode === 'output',
   (remoteRaw) => {
     state = normalizeState(remoteRaw, state);
     hydrateInputs();
@@ -34,10 +35,25 @@ const sync = createSyncEngine(
   },
   (status) => {
     const badge = document.getElementById('syncBadge');
-    if (status === 'cloud') badge.textContent = `● NUBE (${sync.operatorId})`;
-    if (status === 'auth-error') badge.textContent = '● ACTIVAR AUTH ANÓNIMA EN FIREBASE';
-    if (status === 'permission-denied') badge.textContent = '● REVISAR REGLAS / PIN';
-    if (status === 'pin-rejected') alert('PIN incorrecto para esta sala. Revísalo en la pestaña Marca.');
+    if (!badge) return;
+    const labels = {
+      'initializing': '● CONECTANDO…',
+      'authenticating': '● AUTENTICANDO…',
+      'authorizing': '● VALIDANDO PIN…',
+      'connecting': '● CONECTANDO…',
+      'connected': `● NUBE (${sync.operatorId})`,
+      'offline': '● SIN CONEXIÓN',
+      'local-only': '● MODO LOCAL',
+      'pin-invalid': '● PIN INCORRECTO',
+      'permission-denied': '● REVISAR REGLAS / PIN'
+    };
+    let text = labels[status];
+    if (!text && status.startsWith('auth-error')) text = '● ACTIVAR AUTH ANÓNIMA EN FIREBASE';
+    else if (!text && status.startsWith('db-error')) text = '● REVISAR REGLAS DB';
+    else if (!text && status.startsWith('init-error')) text = '● SDK NO DISPONIBLE (LOCAL)';
+    else if (!text) text = '● MODO LOCAL';
+    badge.textContent = text;
+    applyPinRole();
   }
 );
 
@@ -47,8 +63,11 @@ if (saved) state = normalizeState(saved, state);
 function patch(partial, logText = null) {
   state = normalizeState({ ...state, ...partial }, state);
   renderAll();
-  const nextLog = sync.patchState(partial, state.roomPin, logText, state.auditLog);
-  if (logText && Array.isArray(nextLog)) state = { ...state, auditLog: nextLog };
+  const nextLog = sync.patchState(partial, state, logText, state.auditLog);
+  if (logText && Array.isArray(nextLog)) {
+    state = { ...state, auditLog: nextLog };
+    sync.saveLocalSnapshot(state);
+  }
 }
 
 function renderAll() {
@@ -75,6 +94,23 @@ setInterval(() => {
     renderAll();
   }
 }, 500);
+
+function applyPinRole() {
+  if (mode === 'output') return;
+  const owner = Boolean(sync.isRoomOwner);
+  const masterInput = document.getElementById('roomPinInput');
+  const accessInput = document.getElementById('accessPinInput');
+  const actionBtn = document.getElementById('pinActionBtn');
+  const roleLabel = document.getElementById('pinRoleLabel');
+  if (masterInput) masterInput.disabled = !owner;
+  if (accessInput) accessInput.disabled = owner;
+  if (actionBtn) actionBtn.textContent = owner ? '💾 GUARDAR PIN MAESTRO' : '🔑 VALIDAR PIN';
+  if (roleLabel) {
+    roleLabel.textContent = owner
+      ? 'Rol: creador de la sala. Puedes cambiar el PIN maestro.'
+      : 'Rol: operador. Ingresa el PIN de la sala para habilitar escrituras.';
+  }
+}
 
 function hydrateInputs() {
   if (mode === 'output') return;
@@ -105,6 +141,7 @@ function hydrateInputs() {
   loadLayoutEditor();
   renderVideoList();
   renderAuditLog();
+  applyPinRole();
 }
 
 // EDITOR VISUAL DE POSICIÓN, TAMAÑO Y COLOR POR ELEMENTO
@@ -173,16 +210,46 @@ window.switchTab = (tabId, btn) => {
   btn.classList.add('active');
 };
 
+function fallbackCopy(text, successMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    alert(successMsg);
+  } catch {
+    prompt('Copia manualmente el texto:', text);
+  }
+  document.body.removeChild(ta);
+}
+
+function copyTextSafe(text, successMsg) {
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => alert(successMsg))
+      .catch(() => fallbackCopy(text, successMsg));
+  } else {
+    fallbackCopy(text, successMsg);
+  }
+}
+
 window.toggleAspect = () => patch({ portrait: !state.portrait });
 window.copyOutputUrl = () => {
   const url = `${window.location.origin}/output?match=${matchId}`;
-  navigator.clipboard?.writeText(url);
-  alert(`URL de Salida Limpia:\n${url}`);
+  copyTextSafe(url, `URL de Salida Limpia:\n${url}`);
 };
 
 window.copyObsLayers = () => {
   const base = window.location.origin;
-  alert(`Capas independientes OBS:\n\n1. Marcador:\n${base}/obs/score?match=${matchId}\n\n2. Cancha Táctica:\n${base}/obs/lineup?match=${matchId}\n\n3. Cara a Cara:\n${base}/obs/h2h?match=${matchId}`);
+  const urls = [
+    `Marcador: ${base}/obs/score?match=${matchId}`,
+    `Cancha Táctica: ${base}/obs/lineup?match=${matchId}`,
+    `Cara a Cara: ${base}/obs/h2h?match=${matchId}`
+  ].join('\n');
+  copyTextSafe(urls, `Rutas OBS copiadas al portapapeles:\n\n${urls}`);
 };
 
 window.addGoal = (side) => {
@@ -203,9 +270,10 @@ window.addGoal = (side) => {
 
   if (sync.isCloudActive) {
     state = normalizeState({ ...state, [field]: Math.min(99, state[field] + 1), sbAlert: alertPayload }, state);
+    sync.saveLocalSnapshot(state);
     renderAll();
     sync.atomicIncrement(field, 1, 0, 99);
-    sync.patchState({ sbAlert: alertPayload }, state.roomPin, `Gol ${teamName} (${scorer})`, state.auditLog);
+    sync.patchState({ sbAlert: alertPayload }, state, `Gol ${teamName} (${scorer})`, state.auditLog);
   } else {
     patch({ [field]: Math.min(99, state[field] + 1), sbAlert: alertPayload }, `Gol ${teamName} (${scorer})`);
   }
@@ -217,9 +285,10 @@ window.changeScore = (side, d) => {
   const nextVal = Math.min(99, Math.max(0, state[field] + d));
   if (sync.isCloudActive) {
     state = normalizeState({ ...state, [field]: nextVal }, state);
+    sync.saveLocalSnapshot(state);
     renderAll();
     sync.atomicIncrement(field, d, 0, 99);
-    sync.patchState({}, state.roomPin, `Ajuste ${side} (${d > 0 ? '+1' : '-1'})`, state.auditLog);
+    sync.patchState({}, state, `Ajuste ${side} (${d > 0 ? '+1' : '-1'})`, state.auditLog);
   } else {
     patch({ [field]: nextVal }, `Ajuste ${side}`);
   }
@@ -239,10 +308,27 @@ window.setManualMinute = () => {
   patch({ clockBaseSeconds: val * 60, clockStartedAt: state.running ? Date.now() : null }, `Minuto ${val}'`);
 };
 
-window.updateRoomPin = () => {
-  const p = document.getElementById('roomPinInput').value.trim() || '1234';
-  safeSet(`pin_${matchId}`, p);
-  patch({ roomPin: p });
+window.updateRoomPin = async () => {
+  const owner = Boolean(sync.isRoomOwner);
+  const inputId = owner ? 'roomPinInput' : 'accessPinInput';
+  const p = (document.getElementById(inputId)?.value || '').trim();
+  if (p.length < 4 || p.length > 12) return alert('El PIN debe tener entre 4 y 12 caracteres.');
+
+  if (owner) {
+    const ok = await sync.updateRoomPin(p);
+    if (!ok) return alert('No se pudo actualizar el PIN maestro.');
+    safeSet(`pin_${matchId}`, p);
+    state = normalizeState({ ...state, roomPin: p }, state);
+    alert('PIN maestro actualizado en la nube.');
+  } else {
+    const ok = await sync.authorizeOperator(p);
+    if (!ok) return alert('PIN incorrecto para esta sala.');
+    safeSet(`pin_${matchId}`, p);
+    const accessInput = document.getElementById('accessPinInput');
+    if (accessInput) accessInput.value = '';
+    alert('PIN verificado. Escritura en sala habilitada.');
+  }
+  applyPinRole();
 };
 
 window.syncControls = () => {
@@ -286,9 +372,10 @@ window.triggerEvent = (type) => {
 
   if (isRed && sync.isCloudActive) {
     state = normalizeState({ ...state, [redField]: Math.min(5, state[redField] + 1), sbAlert: alertPayload }, state);
+    sync.saveLocalSnapshot(state);
     renderAll();
     sync.atomicIncrement(redField, 1, 0, 5);
-    sync.patchState({ sbAlert: alertPayload }, state.roomPin, `Tarjeta ROJA: ${player}`, state.auditLog);
+    sync.patchState({ sbAlert: alertPayload }, state, `Tarjeta ROJA: ${player}`, state.auditLog);
   } else {
     patch({
       ...(isRed ? { [redField]: Math.min(5, state[redField] + 1) } : {}),

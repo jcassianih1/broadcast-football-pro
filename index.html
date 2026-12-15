@@ -474,9 +474,14 @@
         <div class="card">
           <div class="card-title">Seguridad PIN y Capas OBS</div>
           <div class="grid-2">
-            <div><label>PIN de Sala</label><input type="text" id="roomPinInput" value="1234" maxlength="12" onchange="updateRoomPin()"></div>
-            <div style="display:flex; align-items:end;"><button class="btn-touch" style="width:100%;" onclick="copyObsLayers()">🔗 RUTAS OBS</button></div>
+            <div><label>PIN maestro (solo creador)</label><input type="text" id="roomPinInput" value="1234" maxlength="12" disabled></div>
+            <div><label>PIN de acceso (operador)</label><input type="text" id="accessPinInput" maxlength="12" placeholder="Ingresa el PIN de la sala"></div>
           </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <button class="btn-touch" id="pinActionBtn" onclick="updateRoomPin()">🔑 VALIDAR PIN</button>
+            <button class="btn-touch" onclick="copyObsLayers()">🔗 RUTAS OBS</button>
+          </div>
+          <div id="pinRoleLabel" style="font-size:11px; color:var(--text-muted); margin-top:8px;">Rol: verificando…</div>
         </div>
       </div>
     </div>

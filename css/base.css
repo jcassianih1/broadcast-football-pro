@@ -332,3 +332,35 @@ label { display: block; font-size: 12px; font-weight: 700; color: var(--text-mut
 }
 .nav-item.active { color: #00ff87; }
 .nav-item span.ico { font-size: 17px; }
+
+/* ADAPTACIÓN MÓVIL Y ÁREAS SEGURAS */
+.control-body {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}
+.bottom-nav {
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 768px) {
+  .control-body { padding: 12px; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .btn-touch { min-height: 50px; }
+}
+
+@media (max-width: 390px) {
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .nav-item { font-size: 9px; letter-spacing: -0.2px; }
+  .nav-item span.ico { font-size: 16px; }
+  .top-bar { padding: 8px 10px; }
+}
+
+@media (max-width: 360px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .bottom-nav {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .bottom-nav::-webkit-scrollbar { display: none; }
+  .nav-item { min-width: 68px; flex-shrink: 0; }
+}
