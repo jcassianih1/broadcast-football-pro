@@ -3,499 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Broadcast Football Suite Pro v3.0</title>
+  <title>El Lente del Fútbol — Broadcast Studio</title>
+  <link rel="icon" href="/logos/el-lente-del-futbol.png" type="image/png" />
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#160b28" />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,800&family=Oswald:wght@600;700&family=Roboto+Condensed:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/base.css" />
-  <link rel="stylesheet" href="/css/animations.css" />
-  <link rel="stylesheet" href="/css/themes.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/studio.css" />
 </head>
 <body>
-  <script>
-    (function () {
-      var p = new URLSearchParams(location.search);
-      var path = location.pathname.replace(/\/+$/, '') || '/';
-      var mode = p.get('mode');
-      var layer = p.get('layer');
-      if (!mode) {
-        if (path === '/output' || path.indexOf('/obs/') === 0) mode = 'output';
-        else mode = 'control';
+  <header class="studio-nav">
+    <div class="brand-lockup">
+      <img src="/logos/el-lente-del-futbol.png" alt="El Lente del Fútbol" />
+      <div>
+        <div class="brand-title">El Lente del Fútbol</div>
+        <div class="brand-sub">Broadcast Studio</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a href="/control?match=principal" class="btn btn-ghost btn-sm">Panel Legacy</a>
+      <button id="navLoginBtn" class="btn btn-primary btn-sm">Entrar con Google</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-wrap">
+      <div>
+        <div class="hero-badge">● PLATAFORMA MULTI-OVERLAY PARA STREAMLABS MOBILE</div>
+        <h1 class="hero-title">Gráficos deportivos modulares en <span>tiempo real</span></h1>
+        <p class="hero-desc">
+          Crea tu cuenta con Google, instancia tus propios overlays con enlaces independientes, comparte el link de control directo con tus narradores y unifica tus gráficos en escenas para Streamlabs Mobile.
+        </p>
+        <div class="hero-actions">
+          <button id="heroLoginBtn" class="btn btn-primary btn-lg">Continuar con Google</button>
+          <a href="#catalogo" class="btn btn-ghost btn-lg">Explorar 13 Overlays</a>
+        </div>
+        <p id="authFeedback" style="margin-top:14px; font-size:13px; color:#fca5a5;"></p>
+      </div>
+
+      <div class="hero-preview-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong class="font-display" style="font-size:18px; text-transform:uppercase;">Escena Combinada Streamlabs</strong>
+          <span class="tag-pill">1920×1080 Auto-Escala</span>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">
+          Alterna entre <strong>Previa, Partido, Entretiempo, Postpartido y Penales</strong> usando una sola URL en tu teléfono transmisor.
+        </p>
+        <div class="preview-chip-list">
+          <div class="preview-chip">⚽ Marcador Principal</div>
+          <div class="preview-chip">🚨 Alertas Gol / Tarjetas</div>
+          <div class="preview-chip">🥅 Tanda de Penales</div>
+          <div class="preview-chip">📋 Alineación Táctica</div>
+          <div class="preview-chip">🏆 Tabla y Llaves IA</div>
+          <div class="preview-chip">⭐ MVP y Entrevistas</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalogo" class="section-container">
+      <h2 class="font-display" style="font-size:26px; text-transform:uppercase;">Catálogo de Overlays Independientes</h2>
+      <p class="panel-sub">Cada gráfico funciona con su propio enlace de control y salida transparente.</p>
+      <div id="catalogGrid" class="catalog-grid"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { OVERLAY_CATALOG } from '/overlays/registry.js';
+    import { loginWithGoogle, watchGoogleUser } from '/js/core/firebase-platform.js';
+
+    const grid = document.getElementById('catalogGrid');
+    Object.values(OVERLAY_CATALOG).forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'catalog-card';
+      card.innerHTML = `
+        <div class="catalog-card-top">
+          <span style="font-size:22px;">${item.icon}</span>
+          <span class="tag-pill">${item.category}</span>
+        </div>
+        <div style="font-weight:700; font-size:15px; margin-bottom:4px;">${item.name}</div>
+        <div style="font-size:12px; color:var(--text-muted);">Link de control directo + editor de posición X/Y y escala.</div>
+      `;
+      grid.appendChild(card);
+    });
+
+    watchGoogleUser((user) => {
+      if (user) {
+        window.location.href = '/dashboard';
       }
-      if (!layer) {
-        if (path === '/obs/score') layer = 'score';
-        else if (path === '/obs/lineup') layer = 'lineup';
-        else if (path === '/obs/h2h') layer = 'h2h';
+    });
+
+    async function handleGoogleAuth() {
+      const feedback = document.getElementById('authFeedback');
+      feedback.textContent = '';
+      try {
+        await loginWithGoogle();
+        window.location.href = '/dashboard';
+      } catch (err) {
+        feedback.textContent = `No se pudo iniciar sesión: ${err.message}`;
       }
-      if (mode === 'output') {
-        document.documentElement.classList.add('output-mode');
-        document.documentElement.style.background = 'transparent';
-        document.body.style.background = 'transparent';
-        document.body.classList.add('output-mode');
-        // Romper deadlock de SW viejo en Streamlabs/OBS: desregistrar aunque el módulo JS falle.
-        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
-          navigator.serviceWorker.getRegistrations().then(function (regs) {
-            regs.forEach(function (r) { r.unregister().catch(function () {}); });
-          }).catch(function () {});
-        }
-      }
-      if (layer === 'score' || layer === 'lineup' || layer === 'h2h') {
-        document.body.classList.add('layer-' + layer);
-      }
-    })();
+    }
+
+    document.getElementById('navLoginBtn').addEventListener('click', handleGoogleAuth);
+    document.getElementById('heroLoginBtn').addEventListener('click', handleGoogleAuth);
   </script>
-
-  <!-- LIENZO DE SALIDA -->
-  <div class="stage-wrapper" id="stageWrapper" data-theme="lente">
-
-
-    <!-- MARCADOR -->
-    <div class="pos-node" id="pos-scorebug" data-layer="score">
-      <div class="pl-scorebug" id="plScorebug">
-        <div class="red-cards-top-row">
-          <div class="rc-group" id="homeRedTop"></div>
-          <div class="rc-group" id="awayRedTop"></div>
-        </div>
-
-        <div class="pl-bar-main">
-          <div class="goal-sweep-fx" id="goalSweepFx"></div>
-          <div class="pl-wing-left" id="wingLeft">
-            <img id="homeCrestOut" class="team-crest-mini" style="display:none;" alt="">
-            <span class="team-name-label" id="homeCodeOut">LOCAL</span>
-          </div>
-          <div class="pl-score-box pl-score-left" id="homeScoreOut">0</div>
-
-          <div class="pl-center-emblem" id="centerEmblem">
-            <img id="brandLogoOut" src="/logos/el-lente-del-futbol.png" alt="El Lente del Fútbol">
-          </div>
-
-          <div class="pl-score-box pl-score-right" id="awayScoreOut">0</div>
-          <div class="pl-wing-right" id="wingRight">
-            <span class="team-name-label" id="awayCodeOut">VISITANTE</span>
-            <img id="awayCrestOut" class="team-crest-mini" style="display:none;" alt="">
-          </div>
-        </div>
-
-        <div class="pl-bottom-stack">
-          <div class="lente-brand-strip">
-            <span class="lente-live-dot"></span>
-            <span>EL LENTE DEL FÚTBOL</span>
-          </div>
-          <div class="pl-clock-row">
-            <div class="pl-clock-module">
-              <span class="pl-period-badge" id="periodOut">1T</span>
-              <span class="pl-clock-time" id="clockOut">00:00</span>
-              <span class="pl-added-time" id="addedTimeOut" style="display:none;">+0</span>
-            </div>
-            <div class="agg-badge" id="aggBadgeOut" style="display:none;">GLOBAL: 0 - 0</div>
-          </div>
-
-          <div class="scorebug-dropdown-alert" id="scorebugAlertBox">
-            <div id="sbAlertTag" style="font-size:10px; font-weight:900;">¡GOOOL!</div>
-            <div id="sbAlertMain" style="font-size:15px; font-weight:900;">#9 Delantero</div>
-            <div id="sbAlertSub" style="font-size:11px; font-weight:700; opacity:0.85;">Minuto 12'</div>
-          </div>
-
-          <div class="penalties-tray" id="penaltiesTrayOut">
-            <div class="pen-row"><span id="penHomeLabel">LOC</span><div class="pen-dots" id="penHomeDots"></div></div>
-            <div class="pen-row"><span id="penAwayLabel">VIS</span><div class="pen-dots" id="penAwayDots"></div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- PATROCINADORES -->
-    <div class="pos-node" id="pos-sponsorCorner" data-layer="sponsors">
-      <div class="sponsor-corner-bug hidden" id="sponsorCornerOut">
-        <span style="font-size:9px; font-weight:800;">PATROCINA</span>
-        <img id="sponsorImgOut" src="" alt="Sponsor">
-      </div>
-    </div>
-
-    <div class="pos-node centered-node" id="pos-sponsorBanner" data-layer="sponsors">
-      <div class="sponsor-bottom-banner" id="sponsorBannerOut">
-        <img id="sponsorBannerImg" src="" alt="Publicidad">
-        <div>
-          <div style="font-size:10px; color:var(--el-accent,#00ff87); font-weight:800;">ESPACIO PUBLICITARIO</div>
-          <div id="sponsorBannerText" style="font-size:14px; font-weight:900;">Patrocinador Oficial</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- CARA A CARA (PREVIA) -->
-    <div class="h2h-screen" id="h2hScreenOut" data-layer="h2h">
-      <div style="font-size:12px; font-weight:900; color:#00ff87; letter-spacing:2px;" id="h2hTournamentOut">TORNEO OFICIAL</div>
-      <div class="h2h-teams">
-        <div class="h2h-club"><img id="h2hHomeCrest" src="" alt=""><div style="font-size:20px; font-weight:900;" id="h2hHomeName">LOCAL</div></div>
-        <div style="font-size:32px; font-weight:900; color:#fde047;">VS</div>
-        <div class="h2h-club"><img id="h2hAwayCrest" src="" alt=""><div style="font-size:20px; font-weight:900;" id="h2hAwayName">VISITANTE</div></div>
-      </div>
-      <div style="font-size:13px; font-weight:700; color:#cbd5e1;" id="h2hMetaOut">Estadio Principal • 16:00</div>
-    </div>
-
-    <!-- CANCHA TÁCTICA -->
-    <div class="pos-node centered-node" id="pos-pitch" data-layer="lineup">
-      <div class="pitch-overlay" id="pitchOverlayOut">
-        <div style="font-size:15px; font-weight:900; margin-bottom:8px; color:var(--el-accent,#00ff87);" id="pitchHeaderOut">FORMACIÓN 4-3-3</div>
-        <div class="soccer-pitch" id="soccerPitchBoard">
-          <div class="pitch-midline"></div>
-          <div class="pitch-circle"></div>
-          <div id="pitchPlayersLayer"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- LOWER THIRD Y TICKER -->
-    <div class="pos-node" id="pos-lowerThird" data-layer="titles">
-      <div class="lower-third-box" id="lowerThirdOut">
-        <div class="lt-accent"></div>
-        <div class="lt-body">
-          <div class="lt-title" id="ltTitleOut">Transmisión en Vivo</div>
-          <div class="lt-sub" id="ltSubOut">Fútbol en Directo</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="pos-node" id="pos-ticker" data-layer="titles" style="width:100%;">
-      <div class="news-ticker" id="newsTickerOut">
-        <div class="ticker-tag">EN VIVO</div>
-        <div class="ticker-track" id="tickerTextOut">Bienvenidos a la transmisión oficial.</div>
-      </div>
-    </div>
-
-    <!-- ESTADÍSTICAS -->
-    <div class="pos-node centered-node" id="pos-stats" data-layer="stats">
-      <div class="stats-overlay" id="statsOverlayOut">
-        <div class="stats-card">
-          <div style="text-align:center; font-size:13px; font-weight:900; color:var(--el-accent,#00ff87); margin-bottom:10px;">ESTADÍSTICAS DEL PARTIDO</div>
-          <div id="statsRowsOut"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- CAPA DE VIDEOS -->
-    <div class="video-stage" id="videoStage" data-layer="video">
-      <video id="overlayVideoEl" playsinline muted crossorigin="anonymous"></video>
-      <canvas id="chromaCanvas" style="display:none;"></canvas>
-      <div class="brb-countdown-box" id="brbBoxOut" style="display:none;">
-        <div style="font-size:11px; font-weight:800; color:#00ff87;">VOLVEMOS EN</div>
-        <div style="font-family:'Oswald',sans-serif; font-size:34px; font-weight:700;" id="brbTimerOut">05:00</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PANEL DE CONTROL -->
-  <div class="control-shell">
-    <div class="top-bar">
-      <div style="display:flex; align-items:center; gap:6px;">
-        <span class="badge-sync" id="syncBadge">● MODO LOCAL</span>
-        <span style="font-size:11px; color:var(--text-muted); font-weight:700;" id="matchRoomLabel">SALA: principal</span>
-      </div>
-      <div style="display:flex; gap:5px;">
-        <button class="btn-top" onclick="toggleAspect()">16:9 / 9:16</button>
-        <button class="btn-top accent" onclick="copyOutputUrl()">URL Streamlabs</button>
-      </div>
-    </div>
-
-    <div class="control-body">
-      <!-- PESTAÑA 1: MARCADOR -->
-      <div class="tab-pane active" id="tab-score">
-        <div class="card">
-          <div class="card-title">Marcador y Goles</div>
-          <div class="grid-2" style="margin-bottom:10px;">
-            <div>
-              <label>Local (<span id="lblHome">LOCAL</span>)</label>
-              <div class="grid-2">
-                <button class="btn-touch btn-goal" onclick="addGoal('home')">+1 GOL</button>
-                <button class="btn-touch" onclick="changeScore('home', -1)">-1</button>
-              </div>
-            </div>
-            <div>
-              <label>Visitante (<span id="lblAway">VISITANTE</span>)</label>
-              <div class="grid-2">
-                <button class="btn-touch btn-goal" onclick="addGoal('away')">+1 GOL</button>
-                <button class="btn-touch" onclick="changeScore('away', -1)">-1</button>
-              </div>
-            </div>
-          </div>
-          <div class="grid-2">
-            <select id="scorerSelect"><option value="">Elegir jugador...</option></select>
-            <input type="text" id="scorerManual" placeholder="O escribir goleador...">
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Cronómetro y Periodo</div>
-          <div class="grid-3" style="margin-bottom:10px;">
-            <button class="btn-touch btn-goal" id="btnClockToggle" onclick="toggleClock()">▶ INICIAR</button>
-            <button class="btn-touch" onclick="resetClock()">↺ REINICIAR</button>
-            <button class="btn-touch" onclick="toggleScorebug()">👁 VER/OCULTAR</button>
-          </div>
-          <div class="grid-3">
-            <div><label>Periodo</label>
-              <select id="periodSelect" onchange="syncControls()">
-                <option value="1T">1T</option><option value="HT">HT</option><option value="2T">2T</option>
-                <option value="TE">TE</option><option value="PEN">PEN</option><option value="FT">FT</option>
-              </select>
-            </div>
-            <div><label>Minuto Manual</label><input type="number" id="manualMinInput" value="0" min="0" max="130" onchange="setManualMinute()"></div>
-            <div><label>Añadido (+)</label><input type="number" id="addedTimeInput" value="0" min="0" max="20" onchange="syncControls()"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Global Ida/Vuelta y Penales</div>
-          <div class="grid-3" style="margin-bottom:10px;">
-            <div><label>Global Loc</label><input type="number" id="aggHomeIn" value="0" min="0" onchange="syncControls()"></div>
-            <div><label>Global Vis</label><input type="number" id="aggAwayIn" value="0" min="0" onchange="syncControls()"></div>
-            <div style="display:flex; align-items:end;"><button class="btn-touch" style="width:100%;" onclick="toggleAgg()">VER GLOBAL</button></div>
-          </div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <div><label>Penales Local</label>
-              <div class="grid-3">
-                <button class="btn-touch btn-goal" onclick="addPen('home','goal')">✅</button>
-                <button class="btn-touch btn-red" onclick="addPen('home','miss')">❌</button>
-                <button class="btn-touch" onclick="clearPen('home')">↺</button>
-              </div>
-            </div>
-            <div><label>Penales Visitante</label>
-              <div class="grid-3">
-                <button class="btn-touch btn-goal" onclick="addPen('away','goal')">✅</button>
-                <button class="btn-touch btn-red" onclick="addPen('away','miss')">❌</button>
-                <button class="btn-touch" onclick="clearPen('away')">↺</button>
-              </div>
-            </div>
-          </div>
-          <button class="btn-touch btn-purple" style="width:100%;" onclick="togglePenalties()">⚽ MOSTRAR / OCULTAR PENALES</button>
-        </div>
-      </div>
-
-      <!-- PESTAÑA 2: CANCHA Y PREVIA -->
-      <div class="tab-pane" id="tab-events">
-        <div class="card">
-          <div class="card-title">Tarjetas y Sustituciones</div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <select id="eventTeamSelect"><option value="home">Local</option><option value="away">Visitante</option></select>
-            <input type="text" id="eventPlayerInput" placeholder="Jugador (Ej: #10 James)">
-          </div>
-          <div class="grid-3" style="margin-bottom:8px;">
-            <button class="btn-touch btn-yellow" onclick="triggerEvent('AMARILLA')">🟨 AMARILLA</button>
-            <button class="btn-touch btn-red" onclick="triggerEvent('ROJA')">🟥 ROJA (+1)</button>
-            <button class="btn-touch" onclick="resetReds()">↺ LIMPIAR</button>
-          </div>
-          <div class="grid-2">
-            <input type="text" id="subOutInput" placeholder="Sale: #7">
-            <input type="text" id="subInInput" placeholder="Entra: #19">
-          </div>
-          <button class="btn-touch" style="width:100%; margin-top:8px;" onclick="triggerSub()">🔄 CAMBIO DE JUGADOR</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Cancha Táctica (11 Titulares)</div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <select id="lineupSideSelect" onchange="loadRosterEditor()"><option value="home">Equipo Local</option><option value="away">Equipo Visitante</option></select>
-            <select id="formationSelect" onchange="saveRoster()"><option value="4-3-3">4-3-3</option><option value="4-4-2">4-4-2</option><option value="3-5-2">3-5-2</option></select>
-          </div>
-          <textarea id="rosterTextarea" rows="5"></textarea>
-          <div class="grid-2" style="margin-top:8px;">
-            <button class="btn-touch" onclick="saveRoster()">💾 GUARDAR 11</button>
-            <button class="btn-touch btn-goal" onclick="togglePitch()">🏟 VER CANCHA</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Cara a Cara (Previa)</div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <input type="text" id="h2hTourneyIn" value="TORNEO OFICIAL">
-            <input type="text" id="h2hMetaIn" value="Estadio Principal • 16:00">
-          </div>
-          <button class="btn-touch btn-purple" style="width:100%;" onclick="toggleH2H()">🆚 MOSTRAR / OCULTAR PREVIA</button>
-        </div>
-      </div>
-
-      <!-- PESTAÑA 3: VIDEOS -->
-      <div class="tab-pane" id="tab-videos">
-        <div class="card">
-          <div class="card-title">Registrar Clip de Video (/videos o URL HTTPS)</div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <input type="text" id="vidNameInput" placeholder="Nombre del Clip">
-            <select id="vidTypeSelect">
-              <option value="stinger">Stinger (1 vez)</option>
-              <option value="loop">Loop Comercial</option>
-              <option value="brb">Espera + Cuenta Regresiva</option>
-            </select>
-          </div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <input type="text" id="vidExternalUrl" placeholder="/videos/gol.mp4">
-            <select id="vidChromaSelect"><option value="none">Sin Chroma</option><option value="green">Fondo Verde</option><option value="blue">Fondo Azul</option></select>
-          </div>
-          <label>Minutos de espera (BRB)</label>
-          <input type="number" id="brbMinutesIn" value="5" min="1" max="60" style="margin-bottom:8px;">
-          <button class="btn-touch btn-goal" style="width:100%;" onclick="addVideoClip()">+ AGREGAR CLIP</button>
-        </div>
-        <div class="card">
-          <div class="card-title">Clips en Sala</div>
-          <div id="videoListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
-          <button class="btn-touch btn-red" style="width:100%; margin-top:10px;" onclick="stopVideoOverlay()">⏹ DETENER VIDEO</button>
-        </div>
-      </div>
-
-      <!-- PESTAÑA 4: DATOS Y AUDITORÍA -->
-      <div class="tab-pane" id="tab-titles">
-        <div class="card">
-          <div class="card-title">Lower Third y Ticker</div>
-          <input type="text" id="ltTitleInput" value="Narración en Vivo" placeholder="Título (ej. Narración en Vivo)" style="margin-bottom:8px;">
-          <input type="text" id="ltSubInput" value="Transmisión Oficial" placeholder="Subtítulo (ej. Transmisión Oficial)" style="margin-bottom:10px;">
-          <button class="btn-touch btn-goal" style="width:100%; margin-bottom:10px;" onclick="toggleLowerThird()">📺 MOSTRAR LOWER THIRD</button>
-          <input type="text" id="tickerInput" value="Sigue toda la emoción del fútbol en directo." style="margin-bottom:8px;">
-          <button class="btn-touch" style="width:100%;" onclick="toggleTicker()">📰 ACTIVAR TICKER</button>
-        </div>
-        <div class="card">
-          <div class="card-title">Estadísticas</div>
-          <label>Posesión Local: <span id="posValLabel">50</span>% — Visitante: <span id="posAwayLabel">50</span>%</label>
-          <input type="range" id="possessionSlider" min="5" max="95" value="50" oninput="updatePossession(this.value)" style="margin-bottom:10px;">
-          <div id="statsControlsContainer"></div>
-          <div class="grid-2" style="margin-top:10px;">
-            <button class="btn-touch btn-purple" onclick="toggleStatsScreen()">📊 VER / OCULTAR</button>
-            <button class="btn-touch btn-red" onclick="resetStats()">↺ REINICIAR DATOS</button>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title">Historial de Operadores</div>
-          <div id="auditLogList" style="font-size:12px; color:#cbd5e1; display:flex; flex-direction:column; gap:4px;"></div>
-        </div>
-      </div>
-
-      <!-- PESTAÑA 5: EDITOR DE DISEÑO (TEMAS + POSICIÓN + TAMAÑO + COLOR POR ELEMENTO) -->
-      <div class="tab-pane" id="tab-layout">
-        <div class="card">
-          <div class="card-title">Tema Visual Global y Tipografía</div>
-          <div class="grid-2">
-            <div>
-              <label>Estilo del Paquete</label>
-              <select id="themeSelect" onchange="changeTheme()">
-                <option value="lente">El Lente del Fútbol (Óptico Pro)</option>
-                <option value="libertadores">Copa Libertadores (Dorado Imperial)</option>
-                <option value="mundial">Mundial / World Cup (Onda Global)</option>
-                <option value="champions">Champions (Biselado Estelar)</option>
-                <option value="premier">Premier (Cortina Clásica)</option>
-                <option value="minimal">Minimalista (Deslizamiento Limpio)</option>
-              </select>
-            </div>
-            <div>
-              <label>Tipografía del Marcador</label>
-              <select id="fontSelect" onchange="syncControls()">
-                <option value="'Montserrat', sans-serif">Montserrat</option>
-                <option value="'Oswald', sans-serif">Oswald</option>
-                <option value="'Roboto Condensed', sans-serif">Roboto Condensed</option>
-                <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Posición, Tamaño y Color por Elemento</div>
-          <label>Elemento a Editar</label>
-          <select id="layoutTargetSelect" onchange="loadLayoutEditor()" style="margin-bottom:12px;">
-            <option value="scorebug">Marcador Principal</option>
-            <option value="sponsorCorner">Patrocinador (Esquina)</option>
-            <option value="sponsorBanner">Banner Publicitario Inferior</option>
-            <option value="lowerThird">Lower Third (Títulos)</option>
-            <option value="ticker">Zócalo de Noticias (Ticker)</option>
-            <option value="pitch">Cancha Táctica (11 Inicial)</option>
-            <option value="stats">Tabla de Estadísticas</option>
-          </select>
-
-          <label>Posición Horizontal (X): <strong id="layoutXVal">3%</strong></label>
-          <input type="range" id="layoutX" min="0" max="100" value="3" oninput="updateElementLayout()">
-
-          <label style="margin-top:8px;">Posición Vertical (Y): <strong id="layoutYVal">4%</strong></label>
-          <input type="range" id="layoutY" min="0" max="100" value="4" oninput="updateElementLayout()">
-
-          <label style="margin-top:8px;">Tamaño / Escala: <strong id="layoutScaleVal">100%</strong></label>
-          <input type="range" id="layoutScale" min="40" max="160" value="100" oninput="updateElementLayout()">
-
-          <div class="grid-3" style="margin-top:12px;">
-            <div><label>Fondo</label><input type="color" id="layoutBg" value="#160b28" onchange="updateElementLayout()"></div>
-            <div><label>Acento</label><input type="color" id="layoutAccent" value="#00ff87" onchange="updateElementLayout()"></div>
-            <div><label>Texto</label><input type="color" id="layoutText" value="#ffffff" onchange="updateElementLayout()"></div>
-          </div>
-
-          <button class="btn-touch" style="width:100%; margin-top:12px;" onclick="resetElementLayout()">↺ RESTABLECER ELEMENTO</button>
-        </div>
-      </div>
-
-      <!-- PESTAÑA 6: MARCA, SUBIDA WEBP SIN GIT Y PIN -->
-      <div class="tab-pane" id="tab-config">
-        <div class="card">
-          <div class="card-title">Equipos y Escudos (Subida Directa WebP &lt; 25 KB)</div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <input type="text" id="homeCodeIn" value="LOCAL" placeholder="Nombre Local" onchange="syncControls()">
-            <input type="text" id="awayCodeIn" value="VISITANTE" placeholder="Nombre Visitante" onchange="syncControls()">
-          </div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <div>
-              <label>Colores Local</label>
-              <div class="grid-2">
-                <input type="color" id="homeC1In" value="#0b1c48" onchange="syncControls()">
-                <input type="color" id="homeC2In" value="#1d4ed8" onchange="syncControls()">
-              </div>
-            </div>
-            <div>
-              <label>Colores Visitante</label>
-              <div class="grid-2">
-                <input type="color" id="awayC1In" value="#eab308" onchange="syncControls()">
-                <input type="color" id="awayC2In" value="#fde047" onchange="syncControls()">
-              </div>
-            </div>
-          </div>
-          <div class="grid-3">
-            <div><label>Logo Canal</label><input type="file" accept="image/*" onchange="uploadCompressedImage(event,'brandLogo')"></div>
-            <div><label>Escudo Local</label><input type="file" accept="image/*" onchange="uploadCompressedImage(event,'homeCrest')"></div>
-            <div><label>Escudo Visit.</label><input type="file" accept="image/*" onchange="uploadCompressedImage(event,'awayCrest')"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Patrocinadores (Compresión WebP + Carrusel)</div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <div><label>Subir Logo Patrocinador</label><input type="file" accept="image/*" onchange="uploadCompressedImage(event,'sponsor',true)"></div>
-            <div><label>Texto Banner Inferior</label><input type="text" id="sponsorTextIn" placeholder="Texto publicidad" onchange="syncControls()"></div>
-          </div>
-          <div class="grid-3" style="margin-bottom:8px;">
-            <button class="btn-touch" onclick="toggleSponsorCorner()">💼 ESQUINA</button>
-            <button class="btn-touch" onclick="toggleSponsorBanner()">📢 BANNER</button>
-            <button class="btn-touch btn-goal" onclick="toggleSponsorRotation()">🔄 ROTAR</button>
-          </div>
-          <button class="btn-touch btn-red" style="width:100%;" onclick="clearSponsors()">🗑 VACIAR PATROCINADORES</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Seguridad PIN y Capas OBS</div>
-          <div class="grid-2">
-            <div><label>PIN maestro (solo creador)</label><input type="text" id="roomPinInput" value="1234" maxlength="12" disabled></div>
-            <div><label>PIN de acceso (operador)</label><input type="text" id="accessPinInput" maxlength="12" placeholder="Ingresa el PIN de la sala"></div>
-          </div>
-          <div class="grid-2" style="margin-top:8px;">
-            <button class="btn-touch" id="pinActionBtn" onclick="updateRoomPin()">🔑 VALIDAR PIN</button>
-            <button class="btn-touch" onclick="copyObsLayers()">🔗 RUTAS OBS</button>
-          </div>
-          <div id="pinRoleLabel" style="font-size:11px; color:var(--text-muted); margin-top:8px;">Rol: verificando…</div>
-        </div>
-      </div>
-    </div>
-
-    <nav class="bottom-nav">
-      <button class="nav-item active" onclick="switchTab('score', this)"><span class="ico">⚽</span>Marcador</button>
-      <button class="nav-item" onclick="switchTab('events', this)"><span class="ico">🏟</span>Cancha</button>
-      <button class="nav-item" onclick="switchTab('videos', this)"><span class="ico">🎬</span>Videos</button>
-      <button class="nav-item" onclick="switchTab('titles', this)"><span class="ico">📊</span>Datos</button>
-      <button class="nav-item" onclick="switchTab('layout', this)"><span class="ico">🎛</span>Diseño</button>
-      <button class="nav-item" onclick="switchTab('config', this)"><span class="ico">🔐</span>Marca</button>
-    </nav>
-  </div>
-
-  <script type="module" src="/js/app.js"></script>
 </body>
 </html>

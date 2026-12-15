@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control en Vivo — El Lente del Fútbol</title>
+  <link rel="icon" href="/logos/el-lente-del-futbol.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/studio.css" />
+  <style>
+    .ctrl-wrap { max-width: 760px; margin: 0 auto; padding: 16px 14px 90px; display: flex; flex-direction: column; gap: 16px; }
+    .ctrl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ctrl-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .big-num { font-family: 'Oswald', sans-serif; font-size: 38px; font-weight: 700; text-align: center; }
+    .subscene-btn { padding: 14px 10px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-weight: 700; cursor: pointer; text-align: center; }
+    .subscene-btn.active { background: var(--accent); color: #03150c; border-color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    textarea { width: 100%; background: var(--bg-deep); border: 1px solid var(--border-subtle); color: var(--text-main); border-radius: 10px; padding: 10px; font-size: 12px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <header class="studio-nav">
+    <div class="brand-lockup">
+      <img src="/logos/el-lente-del-futbol.png" alt="El Lente del Fútbol" />
+      <div>
+        <div id="ctrlHeaderTitle" class="brand-title">Cargando Control...</div>
+        <div id="ctrlStatusBadge" class="brand-sub">● CONECTANDO...</div>
+      </div>
+    </div>
+    <button id="copyOutLinkBtn" class="btn btn-cyan btn-sm">📺 Copiar Salida</button>
+  </header>
+
+  <main id="ctrlMain" class="ctrl-wrap"></main>
+  <div id="toast" class="toast-msg"></div>
+
+  <script type="module">
+    import {
+      db,
+      connectControlSession,
+      subscribeOverlay,
+      updateOverlayState
+    } from '/js/core/firebase-platform.js';
+    import { OVERLAY_CATALOG } from '/overlays/registry.js';
+    import { loadOverlayModule } from '/overlays/index.js';
+    import { ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const params = new URLSearchParams(window.location.search);
+    const kind = params.get('kind') === 'scene' ? 'scene' : 'overlay';
+    const resourceId = (params.get('id') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    const secretKey = (params.get('key') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+
+    const mainEl = document.getElementById('ctrlMain');
+    const statusEl = document.getElementById('ctrlStatusBadge');
+    const titleEl = document.getElementById('ctrlHeaderTitle');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    document.getElementById('copyOutLinkBtn').addEventListener('click', () => {
+      const path = kind === 'scene' ? `/studio/scene?id=${resourceId}` : `/studio/output?id=${resourceId}`;
+      const url = `${window.location.origin}${path}`;
+      navigator.clipboard?.writeText(url)
+        .then(() => showToast('✅ Link de salida copiado'))
+        .catch(() => prompt('Copia el link de salida:', url));
+    });
+
+    async function boot() {
+      if (!resourceId || !secretKey) {
+        statusEl.textContent = '● ENLACE INCOMPLETO';
+        mainEl.innerHTML = '<div class="panel-box"><p>Falta el ID o la llave de control en la URL.</p></div>';
+        return;
+      }
+
+      try {
+        await connectControlSession(kind, resourceId, secretKey);
+        statusEl.textContent = '● EN VIVO CONECTADO';
+        statusEl.style.color = '#00ff87';
+      } catch (err) {
+        statusEl.textContent = '● ERROR DE ACCESO';
+        statusEl.style.color = '#ef4444';
+        mainEl.innerHTML = `<div class="panel-box"><p>Llave de control no válida o expirada: ${err.message}</p></div>`;
+        return;
+      }
+
+      if (kind === 'scene') {
+        bootSceneController();
+      } else {
+        bootOverlayController();
+      }
+    }
+
+    function bootOverlayController() {
+      let currentOverlay = null;
+      let moduleLoaded = null;
+      let controlsMounted = false;
+      let layoutTimer = null;
+
+      subscribeOverlay(resourceId, async (ovl) => {
+        if (!ovl) return;
+        currentOverlay = ovl;
+        titleEl.textContent = ovl.title || 'Control Overlay';
+
+        if (!moduleLoaded) {
+          moduleLoaded = await loadOverlayModule(ovl.type);
+        }
+
+        if (!controlsMounted) {
+          controlsMounted = true;
+          mainEl.innerHTML = `
+            <section id="specificControlsHost" class="panel-box"></section>
+            <section class="panel-box">
+              <div class="panel-header">
+                <h2 class="panel-title">🎨 Posición, Escala y Tema Visual</h2>
+              </div>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label>Posición X (<span id="lblX">${ovl.layout?.x ?? 50}%</span>)</label>
+                  <input type="range" id="rngX" min="0" max="100" value="${ovl.layout?.x ?? 50}" />
+                </div>
+                <div class="field-group">
+                  <label>Posición Y (<span id="lblY">${ovl.layout?.y ?? 50}%</span>)</label>
+                  <input type="range" id="rngY" min="0" max="100" value="${ovl.layout?.y ?? 50}" />
+                </div>
+                <div class="field-group">
+                  <label>Escala (<span id="lblS">${ovl.layout?.scale ?? 100}%</span>)</label>
+                  <input type="range" id="rngS" min="40" max="180" value="${ovl.layout?.scale ?? 100}" />
+                </div>
+                <div class="field-group">
+                  <label>Tema Visual</label>
+                  <select id="selTheme">
+                    <option value="lente">El Lente del Fútbol</option>
+                    <option value="libertadores">Copa Libertadores</option>
+                    <option value="mundial">Mundial / World Cup</option>
+                    <option value="champions">Champions</option>
+                    <option value="premier">Premier</option>
+                    <option value="minimal">Minimalista</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label>Color Fondo</label>
+                  <input type="color" id="colBg" value="${ovl.layout?.bg || '#0f172a'}" />
+                </div>
+                <div class="field-group">
+                  <label>Color Acento</label>
+                  <input type="color" id="colAccent" value="${ovl.layout?.accent || '#00ff87'}" />
+                </div>
+              </div>
+            </section>
+          `;
+
+          document.getElementById('selTheme').value = ovl.layout?.theme || 'lente';
+
+          const pushLayout = () => {
+            const patch = {
+              x: Number(document.getElementById('rngX').value),
+              y: Number(document.getElementById('rngY').value),
+              scale: Number(document.getElementById('rngS').value),
+              theme: document.getElementById('selTheme').value,
+              bg: document.getElementById('colBg').value,
+              accent: document.getElementById('colAccent').value
+            };
+            document.getElementById('lblX').textContent = `${patch.x}%`;
+            document.getElementById('lblY').textContent = `${patch.y}%`;
+            document.getElementById('lblS').textContent = `${patch.scale}%`;
+            clearTimeout(layoutTimer);
+            layoutTimer = setTimeout(() => updateOverlayState(resourceId, null, patch), 150);
+          };
+
+          ['rngX', 'rngY', 'rngS', 'selTheme', 'colBg', 'colAccent'].forEach((id) => {
+            document.getElementById(id).addEventListener('input', pushLayout);
+          });
+        }
+
+        const host = document.getElementById('specificControlsHost');
+        moduleLoaded.mountControls(host, currentOverlay.data || {}, {
+          patchData: (patch) => updateOverlayState(resourceId, patch, null),
+          toast: showToast
+        });
+      });
+    }
+
+    function bootSceneController() {
+      let sceneData = null;
+      const overlayMeta = new Map();
+
+      onValue(ref(db, `scenes/${resourceId}`), (snap) => {
+        sceneData = snap.val();
+        if (!sceneData) return;
+        titleEl.textContent = sceneData.title || 'Escena Streamlabs';
+
+        const activeKey = sceneData.activeSubScene || 'partido';
+        const subScenes = sceneData.subScenes || {};
+        const activeSub = subScenes[activeKey] || { items: {} };
+
+        Object.keys(activeSub.items || {}).forEach((ovlId) => {
+          if (overlayMeta.has(ovlId)) return;
+          overlayMeta.set(ovlId, { title: ovlId, type: '' });
+          onValue(ref(db, `overlays/${ovlId}`), (s) => {
+            const v = s.val();
+            if (v) {
+              overlayMeta.set(ovlId, { title: v.title, type: v.type });
+              renderSceneUI();
+            }
+          });
+        });
+
+        renderSceneUI();
+      });
+
+      function renderSceneUI() {
+        if (!sceneData) return;
+        const activeKey = sceneData.activeSubScene || 'partido';
+        const subScenes = sceneData.subScenes || {};
+        const currentSub = subScenes[activeKey] || { items: {} };
+
+        mainEl.innerHTML = `
+          <section class="panel-box" style="border-color:var(--border-accent);">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">🎬 Escaleta de Sub-escenas en Vivo</h2>
+                <p class="panel-sub">Cambia de momento del partido en Streamlabs Mobile con un toque.</p>
+              </div>
+              <label class="check-row" style="padding:6px 10px;">
+                <input type="checkbox" id="chkShutterSwitch" ${sceneData.transitionOnSwitch ? 'checked' : ''} />
+                <span>Cortinilla Lente al cambiar</span>
+              </label>
+            </div>
+            <div class="ctrl-row-3" id="subSceneBtns"></div>
+          </section>
+
+          <section class="panel-box">
+            <div class="panel-header">
+              <h2 class="panel-title">🧩 Overlays en "${currentSub.label || activeKey}"</h2>
+            </div>
+            <div id="sceneItemsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </section>
+        `;
+
+        document.getElementById('chkShutterSwitch').addEventListener('change', (e) => {
+          update(ref(db, `scenes/${resourceId}`), { transitionOnSwitch: e.target.checked });
+        });
+
+        const btnWrap = document.getElementById('subSceneBtns');
+        Object.entries(subScenes).forEach(([k, sc]) => {
+          const b = document.createElement('button');
+          b.className = `subscene-btn ${k === activeKey ? 'active' : ''}`;
+          b.textContent = sc.label || k.toUpperCase();
+          b.addEventListener('click', () => {
+            update(ref(db, `scenes/${resourceId}`), { activeSubScene: k });
+            showToast(`🎬 Escena activa: ${sc.label || k}`);
+          });
+          btnWrap.appendChild(b);
+        });
+
+        const listEl = document.getElementById('sceneItemsList');
+        Object.entries(currentSub.items || {}).forEach(([ovlId, cfg]) => {
+          const info = overlayMeta.get(ovlId) || { title: ovlId, type: '' };
+          const icon = OVERLAY_CATALOG[info.type]?.icon || '🎛️';
+
+          const card = document.createElement('div');
+          card.style.cssText = 'background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:12px; padding:12px;';
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:700; cursor:pointer;">
+                <input type="checkbox" data-toggle-ovl ${cfg.enabled ? 'checked' : ''} style="width:18px; height:18px; accent-color:var(--accent);" />
+                <span>${icon} ${info.title}</span>
+              </label>
+              <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--cyan); cursor:pointer;">
+                <input type="checkbox" data-override-pos ${cfg.overridePos ? 'checked' : ''} />
+                <span>Mover en esta escena</span>
+              </label>
+            </div>
+            ${cfg.overridePos ? `
+              <div class="ctrl-row-3" style="margin-top:10px;">
+                <div class="field-group"><label>X (${cfg.x}%)</label><input type="range" data-pos="x" min="0" max="100" value="${cfg.x}" /></div>
+                <div class="field-group"><label>Y (${cfg.y}%)</label><input type="range" data-pos="y" min="0" max="100" value="${cfg.y}" /></div>
+                <div class="field-group"><label>Escala (${cfg.scale}%)</label><input type="range" data-pos="scale" min="40" max="180" value="${cfg.scale}" /></div>
+              </div>
+            ` : ''}
+          `;
+
+          card.querySelector('[data-toggle-ovl]').addEventListener('change', (e) => {
+            update(ref(db, `scenes/${resourceId}/subScenes/${activeKey}/items/${ovlId}`), { enabled: e.target.checked });
+          });
+
+          card.querySelector('[data-override-pos]').addEventListener('change', (e) => {
+            update(ref(db, `scenes/${resourceId}/subScenes/${activeKey}/items/${ovlId}`), { overridePos: e.target.checked });
+          });
+
+          card.querySelectorAll('[data-pos]').forEach((rng) => {
+            rng.addEventListener('change', (e) => {
+              update(ref(db, `scenes/${resourceId}/subScenes/${activeKey}/items/${ovlId}`), {
+                [e.target.dataset.pos]: Number(e.target.value)
+              });
+            });
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

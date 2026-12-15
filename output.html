@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salida Overlay — El Lente del Fútbol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/stage.css" />
+  <link rel="stylesheet" href="/css/themes.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+</head>
+<body>
+  <div id="virtualStage">
+    <div id="overlaySlot" class="stage-slot"></div>
+  </div>
+
+  <script type="module">
+    import { initVirtualStage, applySlotTransform } from '/js/core/stage-scaler.js';
+    import { subscribeOverlay } from '/js/core/firebase-platform.js';
+    import { loadOverlayModule } from '/overlays/index.js';
+
+    const stage = document.getElementById('virtualStage');
+    const slot = document.getElementById('overlaySlot');
+    initVirtualStage(stage);
+
+    const params = new URLSearchParams(window.location.search);
+    const overlayId = (params.get('id') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+
+    let latestOverlay = null;
+    let activeModule = null;
+
+    async function paint() {
+      if (!latestOverlay) return;
+      try {
+        if (!activeModule) {
+          activeModule = await loadOverlayModule(latestOverlay.type);
+        }
+        applySlotTransform(slot, latestOverlay.layout);
+        activeModule.render(slot, latestOverlay.data || {}, latestOverlay.layout || {}, {
+          inScene: false,
+          overlayId
+        });
+      } catch (err) {
+        console.error('[Output Error]', err);
+      }
+    }
+
+    if (overlayId) {
+      subscribeOverlay(overlayId, (ovl) => {
+        latestOverlay = ovl;
+        paint();
+      });
+      setInterval(paint, 500);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escena Streamlabs — El Lente del Fútbol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/stage.css" />
+  <link rel="stylesheet" href="/css/themes.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+</head>
+<body>
+  <div id="virtualStage">
+    <div id="slotsContainer"></div>
+    <div id="shutterCurtain" class="shutter-curtain">
+      <div class="shutter-badge">
+        <img src="/logos/el-lente-del-futbol.png" alt="El Lente del Fútbol" />
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initVirtualStage, applySlotTransform } from '/js/core/stage-scaler.js';
+    import { db, subscribeOverlay } from '/js/core/firebase-platform.js';
+    import { loadOverlayModule } from '/overlays/index.js';
+    import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const stage = document.getElementById('virtualStage');
+    const container = document.getElementById('slotsContainer');
+    const shutter = document.getElementById('shutterCurtain');
+    initVirtualStage(stage);
+
+    const params = new URLSearchParams(window.location.search);
+    const sceneId = (params.get('id') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+
+    let sceneState = null;
+    let lastSubScene = null;
+    const overlayStore = new Map();
+    const moduleStore = new Map();
+    const unsubStore = new Map();
+
+    function fireShutterTransition(onMidpoint) {
+      shutter.classList.add('firing');
+      setTimeout(() => {
+        onMidpoint?.();
+        setTimeout(() => shutter.classList.remove('firing'), 320);
+      }, 340);
+    }
+
+    function ensureOverlaySubscription(overlayId) {
+      if (unsubStore.has(overlayId)) return;
+      const slotEl = document.createElement('div');
+      slotEl.id = `slot_${overlayId}`;
+      slotEl.className = 'stage-slot';
+      container.appendChild(slotEl);
+
+      const unsub = subscribeOverlay(overlayId, async (ovl) => {
+        if (!ovl) return;
+        overlayStore.set(overlayId, ovl);
+        if (!moduleStore.has(ovl.type)) {
+          try {
+            const mod = await loadOverlayModule(ovl.type);
+            moduleStore.set(ovl.type, mod);
+          } catch (err) {
+            console.error(`[Scene Module Load Error: ${ovl.type}]`, err);
+          }
+        }
+        renderAllSlots();
+      });
+      unsubStore.set(overlayId, unsub);
+    }
+
+    function renderAllSlots() {
+      if (!sceneState || !sceneState.subScenes) return;
+      const activeKey = sceneState.activeSubScene || 'partido';
+      const subObj = sceneState.subScenes[activeKey] || { items: {} };
+      const items = subObj.items || {};
+
+      Object.keys(items).forEach((ovlId) => ensureOverlaySubscription(ovlId));
+
+      for (const [ovlId, slotConfig] of Object.entries(items)) {
+        const slotEl = document.getElementById(`slot_${ovlId}`);
+        if (!slotEl) continue;
+
+        if (!slotConfig.enabled) {
+          slotEl.style.display = 'none';
+          continue;
+        }
+        slotEl.style.display = 'block';
+
+        const ovl = overlayStore.get(ovlId);
+        if (!ovl) continue;
+        const mod = moduleStore.get(ovl.type);
+        if (!mod) continue;
+
+        // Aislamiento total: si un overlay falla, no detiene el resto de la escena
+        try {
+          const effectiveLayout = slotConfig.overridePos
+            ? { ...ovl.layout, x: slotConfig.x, y: slotConfig.y, scale: slotConfig.scale }
+            : ovl.layout;
+
+          applySlotTransform(slotEl, effectiveLayout);
+          mod.render(slotEl, ovl.data || {}, effectiveLayout || {}, {
+            inScene: true,
+            overlayId: ovlId
+          });
+        } catch (err) {
+          console.error(`[Slot Sandbox Error: ${ovlId}]`, err);
+        }
+      }
+    }
+
+    if (sceneId) {
+      onValue(ref(db, `scenes/${sceneId}`), (snap) => {
+        const nextScene = snap.val();
+        if (!nextScene) return;
+        const nextSub = nextScene.activeSubScene || 'partido';
+
+        if (lastSubScene && lastSubScene !== nextSub && nextScene.transitionOnSwitch) {
+          fireShutterTransition(() => {
+            sceneState = nextScene;
+            lastSubScene = nextSub;
+            renderAllSlots();
+          });
+        } else {
+          sceneState = nextScene;
+          lastSubScene = nextSub;
+          renderAllSlots();
+        }
+      });
+
+      setInterval(renderAllSlots, 500);
+    }
+  </script>
+</body>
+</html>

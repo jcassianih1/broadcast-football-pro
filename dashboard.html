@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Studio — El Lente del Fútbol</title>
+  <link rel="icon" href="/logos/el-lente-del-futbol.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body>
+  <header class="studio-nav">
+    <div class="brand-lockup">
+      <img src="/logos/el-lente-del-futbol.png" alt="El Lente del Fútbol" />
+      <div>
+        <div class="brand-title">El Lente del Fútbol</div>
+        <div class="brand-sub">Studio Dashboard</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <span id="userBadge" style="font-size:12px; color:var(--text-muted); font-weight:600;">Cargando...</span>
+      <button id="adminClaimBtn" class="btn btn-cyan btn-sm" style="display:none;">🛡️ Activar Admin</button>
+      <button id="addAdminModalBtn" class="btn btn-cyan btn-sm" style="display:none;">➕ Agregar Admin</button>
+      <button id="logoutBtn" class="btn btn-ghost btn-sm">Salir</button>
+    </div>
+  </header>
+
+  <main class="dash-main">
+    <!-- ACCIONES RÁPIDAS DE ARRANQUE -->
+    <section class="panel-box" style="border-color: var(--border-accent);">
+      <div class="panel-header" style="margin-bottom:0;">
+        <div>
+          <h1 class="panel-title">✨ Inicio Rápido de Producción</h1>
+          <p class="panel-sub">Crea todos tus overlays de una vez o arma una Escena Combinada para Streamlabs Mobile.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="openBatchModalBtn" class="btn btn-primary">⚡ Crear Overlays Iniciales</button>
+          <button id="openSceneModalBtn" class="btn btn-cyan">📱 Crear Escena Combinada</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO PARTIDO ACTIVO -->
+    <section class="panel-box">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">⚽ Partido Activo (Perfil Compartido)</h2>
+          <p class="panel-sub">Configura Local y Visitante una sola vez y aplícalo a los overlays que elijas.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="saveActiveMatchBtn" class="btn btn-ghost btn-sm">💾 Guardar Perfil</button>
+          <button id="openApplyMatchBtn" class="btn btn-primary btn-sm">⚡ Aplicar a mis Overlays</button>
+        </div>
+      </div>
+
+      <div class="team-box-split">
+        <div class="team-subcard">
+          <strong style="font-size:12px; color:var(--accent); text-transform:uppercase;">Equipo Local</strong>
+          <div class="form-grid" style="margin-top:8px;">
+            <div class="field-group">
+              <label>Nombre / Sigla</label>
+              <input type="text" id="amHomeCode" placeholder="Ej: REAL CARTAGENA" />
+            </div>
+            <div class="field-group">
+              <label>Color Principal</label>
+              <input type="color" id="amHomeC1" value="#1d4ed8" />
+            </div>
+            <div class="field-group">
+              <label>Color Secundario</label>
+              <input type="color" id="amHomeC2" value="#ffffff" />
+            </div>
+          </div>
+          <div class="shield-preview-row">
+            <img id="amHomeLogoPreview" class="shield-thumb" src="/logos/el-lente-del-futbol.png" alt="Escudo Local" />
+            <button type="button" class="btn btn-ghost btn-sm" data-pick-side="home">🛡️ Elegir Escudo Local</button>
+          </div>
+        </div>
+
+        <div class="team-subcard">
+          <strong style="font-size:12px; color:var(--cyan); text-transform:uppercase;">Equipo Visitante</strong>
+          <div class="form-grid" style="margin-top:8px;">
+            <div class="field-group">
+              <label>Nombre / Sigla</label>
+              <input type="text" id="amAwayCode" placeholder="Ej: JUNIOR FC" />
+            </div>
+            <div class="field-group">
+              <label>Color Principal</label>
+              <input type="color" id="amAwayC1" value="#dc2626" />
+            </div>
+            <div class="field-group">
+              <label>Color Secundario</label>
+              <input type="color" id="amAwayC2" value="#ffffff" />
+            </div>
+          </div>
+          <div class="shield-preview-row">
+            <img id="amAwayLogoPreview" class="shield-thumb" src="/logos/el-lente-del-futbol.png" alt="Escudo Visitante" />
+            <button type="button" class="btn btn-ghost btn-sm" data-pick-side="away">🛡️ Elegir Escudo Visitante</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Torneo / Competencia</label>
+          <input type="text" id="amTournament" placeholder="COPA EL LENTE DEL FÚTBOL 2026" />
+        </div>
+        <div class="field-group">
+          <label>Estadio / Sede</label>
+          <input type="text" id="amVenue" placeholder="Estadio Jaime Morón · 16:00" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ESCENAS COMBINADAS (STREAMLABS MOBILE) -->
+    <section class="panel-box">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">📱 Mis Escenas Combinadas (Streamlabs Mobile)</h2>
+          <p class="panel-sub">Un solo link 1920×1080 con sub-escenas de Previa, Partido, Entretiempo, Postpartido y Penales.</p>
+        </div>
+        <button id="openSceneModalBtn2" class="btn btn-cyan btn-sm">+ Nueva Escena</button>
+      </div>
+      <div id="scenesGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- MIS OVERLAYS INDEPENDIENTES -->
+    <section class="panel-box">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">🎛️ Mis Overlays Independientes</h2>
+          <p class="panel-sub">Comparte el Link de Control con tus narradores sin pedirles cuenta de Google.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="singleTypeSelect" style="width:auto; min-width:210px;"></select>
+          <button id="createSingleBtn" class="btn btn-primary btn-sm">+ Crear Overlay</button>
+        </div>
+      </div>
+      <div id="overlaysGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- BIBLIOTECA DE ESCUDOS -->
+    <section class="panel-box">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">🛡️ Biblioteca de Escudos</h2>
+          <p class="panel-sub">Catálogo oficial de El Lente del Fútbol y tus escudos privados optimizados en WebP.</p>
+        </div>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-shield-tab="official">Biblioteca Oficial El Lente</button>
+        <button class="tab-btn" data-shield-tab="private">Mis Escudos Privados</button>
+      </div>
+
+      <div id="shieldUploadBar" class="form-grid" style="margin-bottom:16px; background:var(--bg-card); padding:14px; border-radius:12px;">
+        <div class="field-group">
+          <label>Nombre del Club / Torneo</label>
+          <input type="text" id="newShieldName" placeholder="Ej: Atlético Nacional" />
+        </div>
+        <div class="field-group" id="shieldCatGroup">
+          <label>Categoría Oficial</label>
+          <select id="newShieldCategory">
+            <option value="Clubes">Clubes</option>
+            <option value="Selecciones">Selecciones</option>
+            <option value="Torneos">Torneos y Ligas</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Archivo de Imagen (PNG/JPG/WebP)</label>
+          <input type="file" id="newShieldFile" accept="image/*" style="font-size:12px; padding-top:7px;" />
+        </div>
+        <div class="field-group" style="justify-content:flex-end;">
+          <button id="uploadShieldBtn" class="btn btn-primary">⬆️ Subir Escudo</button>
+        </div>
+      </div>
+
+      <div id="shieldsGrid" class="shields-grid"></div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: CREAR OVERLAYS INICIALES (TODOS PRESELECCIONADOS) -->
+  <div id="batchModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="font-display" style="font-size:22px; text-transform:uppercase;">⚡ Crear Overlays Iniciales</h3>
+      <p class="panel-sub">Todos los overlays vienen marcados por defecto. Desmarca los que no necesites ahora.</p>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" id="batchSelectAll" class="btn btn-ghost btn-sm">Marcar Todos</button>
+        <button type="button" id="batchSelectNone" class="btn btn-ghost btn-sm">Desmarcar Todos</button>
+      </div>
+      <div id="batchChecklist" class="checklist-grid"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-ghost" data-close-modal="batchModal">Cancelar</button>
+        <button type="button" id="confirmBatchBtn" class="btn btn-primary">Crear Seleccionados</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: APLICAR PARTIDO ACTIVO A OVERLAYS ELEGIDOS -->
+  <div id="applyMatchModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="font-display" style="font-size:22px; text-transform:uppercase;">⚡ Aplicar Partido Activo</h3>
+      <p class="panel-sub">Selecciona a cuáles de tus overlays quieres enviar los equipos, colores y escudos actuales.</p>
+      <div id="applyMatchChecklist" class="checklist-grid"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-ghost" data-close-modal="applyMatchModal">Cancelar</button>
+        <button type="button" id="confirmApplyMatchBtn" class="btn btn-primary">Aplicar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CREAR ESCENA COMBINADA -->
+  <div id="sceneModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="font-display" style="font-size:22px; text-transform:uppercase;">📱 Nueva Escena Combinada</h3>
+      <p class="panel-sub">Agrupa tus overlays en una sola URL 1920×1080 para Streamlabs Mobile.</p>
+      <div class="field-group" style="margin-top:12px;">
+        <label>Nombre de la Escena</label>
+        <input type="text" id="newSceneTitle" value="Transmisión Principal Streamlabs" />
+      </div>
+      <div id="sceneOverlaysChecklist" class="checklist-grid"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-ghost" data-close-modal="sceneModal">Cancelar</button>
+        <button type="button" id="confirmSceneBtn" class="btn btn-primary">Crear Escena</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SELECTOR DE ESCUDOS -->
+  <div id="shieldPickerModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="font-display" style="font-size:22px; text-transform:uppercase;">🛡️ Seleccionar Escudo</h3>
+      <p class="panel-sub">Elige un escudo de la Biblioteca Oficial o de tu carpeta privada.</p>
+      <div id="pickerShieldsGrid" class="shields-grid" style="margin-top:14px;"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+        <button type="button" class="btn btn-ghost" data-close-modal="shieldPickerModal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: AGREGAR ADMINISTRADOR -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 class="font-display" style="font-size:22px; text-transform:uppercase;">🛡️ Agregar Administrador Oficial</h3>
+      <p class="panel-sub">Tu UID actual es: <code id="myUidCode" style="color:var(--accent);"></code></p>
+      <div class="field-group" style="margin-top:12px;">
+        <label>UID del Nuevo Administrador</label>
+        <input type="text" id="newAdminUidInput" placeholder="Pega aquí el UID de Google del usuario" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button type="button" class="btn btn-ghost" data-close-modal="adminModal">Cancelar</button>
+        <button type="button" id="confirmAddAdminBtn" class="btn btn-primary">Guardar Administrador</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-msg"></div>
+
+  <script type="module">
+    import { OVERLAY_CATALOG } from '/overlays/registry.js';
+    import { compressImageToWebP } from '/js/core/image-compressor.js';
+    import {
+      db,
+      watchGoogleUser,
+      logoutUser,
+      claimOrAddAdmin,
+      addOfficialShield,
+      deleteOfficialShield,
+      subscribeOfficialShields,
+      addUserPrivateShield,
+      deleteUserPrivateShield,
+      createOverlayInstance,
+      createBatchOverlays,
+      duplicateOverlayInstance,
+      deleteOverlayInstance,
+      applyActiveMatchToOverlays,
+      createCombinedScene
+    } from '/js/core/firebase-platform.js';
+    import { ref, get, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    let currentUser = null;
+    let isAdmin = false;
+    let myOverlays = [];
+    let myScenes = [];
+    let officialShields = [];
+    let privateShields = [];
+    let activeShieldTab = 'official';
+    let pickingSide = 'home';
+    let activeMatchState = {
+      homeCode: 'LOCAL', awayCode: 'VISITA',
+      homeC1: '#1d4ed8', homeC2: '#ffffff',
+      awayC1: '#dc2626', awayC2: '#ffffff',
+      homeLogo: '', awayLogo: '',
+      tournament: '', venue: ''
+    };
+
+    const toastEl = document.getElementById('toast');
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2800);
+    }
+
+    function copyUrl(url, label) {
+      navigator.clipboard?.writeText(url)
+        .then(() => showToast(`✅ ${label} copiado al portapapeles`))
+        .catch(() => prompt(`Copia tu ${label}:`, url));
+    }
+
+    // Poblar selector de creación individual
+    const singleSelect = document.getElementById('singleTypeSelect');
+    Object.values(OVERLAY_CATALOG).forEach((item) => {
+      const opt = document.createElement('option');
+      opt.value = item.type;
+      opt.textContent = `${item.icon} ${item.name}`;
+      singleSelect.appendChild(opt);
+    });
+
+    // Cerrar modales
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.closeModal).classList.remove('open');
+      });
+    });
+
+    watchGoogleUser(async (user, adminFlag) => {
+      if (!user) {
+        window.location.href = '/';
+        return;
+      }
+      currentUser = user;
+      isAdmin = adminFlag;
+      document.getElementById('userBadge').textContent = `${user.displayName || user.email} ${isAdmin ? '· 🛡️ ADMIN' : ''}`;
+      document.getElementById('myUidCode').textContent = user.uid;
+
+      if (isAdmin) {
+        document.getElementById('addAdminModalBtn').style.display = 'inline-flex';
+      } else {
+        const adminsSnap = await get(ref(db, 'admins')).catch(() => null);
+        if (!adminsSnap || !adminsSnap.exists()) {
+          document.getElementById('adminClaimBtn').style.display = 'inline-flex';
+        }
+      }
+
+      initSubscriptions(user.uid);
+    });
+
+    function initSubscriptions(uid) {
+      // Overlays del usuario
+      onValue(ref(db, `users/${uid}/myOverlays`), (snap) => {
+        const val = snap.val() || {};
+        myOverlays = Object.values(val).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderOverlaysGrid();
+      });
+
+      // Escenas combinadas del usuario
+      onValue(ref(db, `users/${uid}/myScenes`), (snap) => {
+        const val = snap.val() || {};
+        myScenes = Object.values(val).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderScenesGrid();
+      });
+
+      // Partido Activo guardado
+      onValue(ref(db, `users/${uid}/activeMatch`), (snap) => {
+        if (snap.exists()) {
+          activeMatchState = { ...activeMatchState, ...snap.val() };
+          hydrateActiveMatchInputs();
+        }
+      });
+
+      // Escudos Oficiales y Privados
+      subscribeOfficialShields((list) => {
+        officialShields = list;
+        renderShieldsGrid();
+      });
+
+      onValue(ref(db, `users/${uid}/shields`), (snap) => {
+        const val = snap.val() || {};
+        privateShields = Object.values(val).sort((a, b) => a.name.localeCompare(b.name));
+        renderShieldsGrid();
+      });
+    }
+
+    function hydrateActiveMatchInputs() {
+      document.getElementById('amHomeCode').value = activeMatchState.homeCode || '';
+      document.getElementById('amHomeC1').value = activeMatchState.homeC1 || '#1d4ed8';
+      document.getElementById('amHomeC2').value = activeMatchState.homeC2 || '#ffffff';
+      document.getElementById('amAwayCode').value = activeMatchState.awayCode || '';
+      document.getElementById('amAwayC1').value = activeMatchState.awayC1 || '#dc2626';
+      document.getElementById('amAwayC2').value = activeMatchState.awayC2 || '#ffffff';
+      document.getElementById('amTournament').value = activeMatchState.tournament || '';
+      document.getElementById('amVenue').value = activeMatchState.venue || '';
+      document.getElementById('amHomeLogoPreview').src = activeMatchState.homeLogo || '/logos/el-lente-del-futbol.png';
+      document.getElementById('amAwayLogoPreview').src = activeMatchState.awayLogo || '/logos/el-lente-del-futbol.png';
+    }
+
+    function collectActiveMatchInputs() {
+      activeMatchState = {
+        ...activeMatchState,
+        homeCode: document.getElementById('amHomeCode').value.trim() || 'LOCAL',
+        homeC1: document.getElementById('amHomeC1').value,
+        homeC2: document.getElementById('amHomeC2').value,
+        awayCode: document.getElementById('amAwayCode').value.trim() || 'VISITA',
+        awayC1: document.getElementById('amAwayC1').value,
+        awayC2: document.getElementById('amAwayC2').value,
+        tournament: document.getElementById('amTournament').value.trim(),
+        venue: document.getElementById('amVenue').value.trim()
+      };
+      return activeMatchState;
+    }
+
+    function renderOverlaysGrid() {
+      const container = document.getElementById('overlaysGrid');
+      if (!myOverlays.length) {
+        container.innerHTML = `<p class="panel-sub">Aún no tienes overlays. Usa <strong>"⚡ Crear Overlays Iniciales"</strong> arriba para generarlos en segundos.</p>`;
+        return;
+      }
+      const origin = window.location.origin;
+      container.innerHTML = '';
+
+      myOverlays.forEach((ovl) => {
+        const meta = OVERLAY_CATALOG[ovl.type] || { icon: '🎛️', category: 'Overlay' };
+        const controlUrl = `${origin}/studio/control?id=${ovl.id}&key=${ovl.controlKey}`;
+        const outputUrl = `${origin}/studio/output?id=${ovl.id}`;
+
+        const card = document.createElement('div');
+        card.className = 'instance-card';
+        card.innerHTML = `
+          <div class="instance-meta">
+            <div>
+              <div class="instance-title">${meta.icon} ${ovl.title}</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">ID: ${ovl.id.slice(0, 12)}…</div>
+            </div>
+            <span class="tag-pill">${meta.category}</span>
+          </div>
+          <div class="instance-actions">
+            <button class="btn btn-primary btn-sm" data-copy-ctrl>🔗 Link Control</button>
+            <button class="btn btn-cyan btn-sm" data-copy-out>📺 Link Salida</button>
+            <button class="btn btn-ghost btn-sm" data-dup>📋 Duplicar</button>
+            <button class="btn btn-danger btn-sm" data-del>🗑️ Eliminar</button>
+          </div>
+        `;
+
+        card.querySelector('[data-copy-ctrl]').addEventListener('click', () => copyUrl(controlUrl, 'Link de Control'));
+        card.querySelector('[data-copy-out]').addEventListener('click', () => copyUrl(outputUrl, 'Link de Salida'));
+        card.querySelector('[data-dup]').addEventListener('click', async () => {
+          await duplicateOverlayInstance(currentUser.uid, ovl.id);
+          showToast('📋 Overlay duplicado con enlaces nuevos');
+        });
+        card.querySelector('[data-del]').addEventListener('click', async () => {
+          if (!confirm(`¿Eliminar "${ovl.title}" de tu cuenta?`)) return;
+          await deleteOverlayInstance(currentUser.uid, ovl.id);
+          showToast('🗑️ Overlay eliminado');
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderScenesGrid() {
+      const container = document.getElementById('scenesGrid');
+      if (!myScenes.length) {
+        container.innerHTML = `<p class="panel-sub">Crea una Escena Combinada para unir varios overlays en un solo enlace de Streamlabs Mobile.</p>`;
+        return;
+      }
+      const origin = window.location.origin;
+      container.innerHTML = '';
+
+      myScenes.forEach((scn) => {
+        const controlUrl = `${origin}/studio/control?kind=scene&id=${scn.id}&key=${scn.controlKey}`;
+        const sceneUrl = `${origin}/studio/scene?id=${scn.id}`;
+
+        const card = document.createElement('div');
+        card.className = 'instance-card';
+        card.innerHTML = `
+          <div class="instance-meta">
+            <div>
+              <div class="instance-title">📱 ${scn.title}</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Sub-escenas: Previa · Partido · Entretiempo · Postpartido</div>
+            </div>
+            <span class="tag-pill">1920×1080</span>
+          </div>
+          <div class="instance-actions">
+            <button class="btn btn-primary btn-sm" data-copy-sctrl>🔗 Control Escena</button>
+            <button class="btn btn-cyan btn-sm" data-copy-sout>📺 URL Streamlabs</button>
+            <button class="btn btn-danger btn-sm" style="grid-column:span 2;" data-del-scn>🗑️ Eliminar Escena</button>
+          </div>
+        `;
+
+        card.querySelector('[data-copy-sctrl]').addEventListener('click', () => copyUrl(controlUrl, 'Control de Escena'));
+        card.querySelector('[data-copy-sout]').addEventListener('click', () => copyUrl(sceneUrl, 'URL Streamlabs'));
+        card.querySelector('[data-del-scn]').addEventListener('click', async () => {
+          if (!confirm(`¿Eliminar la escena "${scn.title}"?`)) return;
+          await remove(ref(db, `users/${currentUser.uid}/myScenes/${scn.id}`));
+          await remove(ref(db, `scenes/${scn.id}`));
+          await remove(ref(db, `scene_keys/${scn.id}`));
+          showToast('🗑️ Escena eliminada');
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderShieldsGrid() {
+      const container = document.getElementById('shieldsGrid');
+      const uploadBar = document.getElementById('shieldUploadBar');
+      const catGroup = document.getElementById('shieldCatGroup');
+
+      if (activeShieldTab === 'official') {
+        uploadBar.style.display = isAdmin ? 'grid' : 'none';
+        catGroup.style.display = 'flex';
+      } else {
+        uploadBar.style.display = 'grid';
+        catGroup.style.display = 'none';
+      }
+
+      const list = activeShieldTab === 'official' ? officialShields : privateShields;
+      if (!list.length) {
+        container.innerHTML = `<p class="panel-sub" style="grid-column:1/-1;">No hay escudos registrados en esta sección todavía.</p>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      list.forEach((sh) => {
+        const item = document.createElement('div');
+        item.className = 'shield-item';
+        const canDelete = (activeShieldTab === 'private') || (activeShieldTab === 'official' && isAdmin);
+        item.innerHTML = `
+          <img src="${sh.dataUrl}" alt="${sh.name}" />
+          <span>${sh.name}</span>
+          ${canDelete ? `<button class="btn btn-danger btn-sm" style="padding:3px 8px; font-size:10px;">Eliminar</button>` : ''}
+        `;
+        if (canDelete) {
+          item.querySelector('button').addEventListener('click', async () => {
+            if (!confirm(`¿Eliminar escudo "${sh.name}"?`)) return;
+            if (activeShieldTab === 'official') {
+              await deleteOfficialShield(sh.id);
+            } else {
+              await deleteUserPrivateShield(currentUser.uid, sh.id);
+            }
+            showToast('🗑️ Escudo eliminado');
+          });
+        }
+        container.appendChild(item);
+      });
+    }
+
+    // Tabs de Biblioteca de Escudos
+    document.querySelectorAll('[data-shield-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('[data-shield-tab]').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeShieldTab = tab.dataset.shieldTab;
+        renderShieldsGrid();
+      });
+    });
+
+    // Subir Escudo WebP
+    document.getElementById('uploadShieldBtn').addEventListener('click', async () => {
+      const name = document.getElementById('newShieldName').value.trim();
+      const file = document.getElementById('newShieldFile').files[0];
+      if (!name || !file) return showToast('⚠️ Escribe el nombre y selecciona una imagen');
+
+      try {
+        const { dataUrl, sizeKB } = await compressImageToWebP(file);
+        if (activeShieldTab === 'official' && isAdmin) {
+          const category = document.getElementById('newShieldCategory').value;
+          await addOfficialShield({ name, category, dataUrl });
+        } else {
+          await addUserPrivateShield(currentUser.uid, { name, dataUrl });
+        }
+        document.getElementById('newShieldName').value = '';
+        document.getElementById('newShieldFile').value = '';
+        showToast(`✅ Escudo guardado (${sizeKB} KB WebP)`);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    // Selector de Escudo para Partido Activo
+    document.querySelectorAll('[data-pick-side]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pickingSide = btn.dataset.pickSide;
+        const grid = document.getElementById('pickerShieldsGrid');
+        const combined = [...officialShields, ...privateShields];
+        grid.innerHTML = combined.length
+          ? ''
+          : '<p class="panel-sub" style="grid-column:1/-1;">Sube primero escudos en la Biblioteca de Escudos de abajo.</p>';
+
+        combined.forEach((sh) => {
+          const card = document.createElement('div');
+          card.className = 'shield-item';
+          card.style.cursor = 'pointer';
+          card.innerHTML = `<img src="${sh.dataUrl}" alt="${sh.name}" /><span>${sh.name}</span>`;
+          card.addEventListener('click', () => {
+            if (pickingSide === 'home') {
+              activeMatchState.homeLogo = sh.dataUrl;
+              document.getElementById('amHomeLogoPreview').src = sh.dataUrl;
+            } else {
+              activeMatchState.awayLogo = sh.dataUrl;
+              document.getElementById('amAwayLogoPreview').src = sh.dataUrl;
+            }
+            document.getElementById('shieldPickerModal').classList.remove('open');
+            showToast(`🛡️ Escudo asignado a ${pickingSide === 'home' ? 'Local' : 'Visitante'}`);
+          });
+          grid.appendChild(card);
+        });
+
+        document.getElementById('shieldPickerModal').classList.add('open');
+      });
+    });
+
+    // Guardar y Aplicar Partido Activo
+    document.getElementById('saveActiveMatchBtn').addEventListener('click', async () => {
+      const data = collectActiveMatchInputs();
+      await set(ref(db, `users/${currentUser.uid}/activeMatch`), data);
+      showToast('💾 Perfil de Partido Activo guardado');
+    });
+
+    document.getElementById('openApplyMatchBtn').addEventListener('click', () => {
+      if (!myOverlays.length) return showToast('⚠️ Primero crea al menos un overlay');
+      const list = document.getElementById('applyMatchChecklist');
+      list.innerHTML = '';
+      myOverlays.forEach((ovl) => {
+        const meta = OVERLAY_CATALOG[ovl.type] || { icon: '🎛️' };
+        const row = document.createElement('label');
+        row.className = 'check-row';
+        row.innerHTML = `<input type="checkbox" value="${ovl.id}" checked /> <span>${meta.icon} ${ovl.title}</span>`;
+        list.appendChild(row);
+      });
+      document.getElementById('applyMatchModal').classList.add('open');
+    });
+
+    document.getElementById('confirmApplyMatchBtn').addEventListener('click', async () => {
+      const data = collectActiveMatchInputs();
+      await set(ref(db, `users/${currentUser.uid}/activeMatch`), data);
+      const selectedIds = Array.from(document.querySelectorAll('#applyMatchChecklist input:checked')).map((i) => i.value);
+      if (!selectedIds.length) return showToast('⚠️ Marca al menos un overlay');
+
+      await applyActiveMatchToOverlays(data, selectedIds);
+      document.getElementById('applyMatchModal').classList.remove('open');
+      showToast(`⚡ Partido aplicado a ${selectedIds.length} overlay(s)`);
+    });
+
+    // Modal de Creación Masiva (Todos preseleccionados)
+    document.getElementById('openBatchModalBtn').addEventListener('click', () => {
+      const list = document.getElementById('batchChecklist');
+      list.innerHTML = '';
+      Object.values(OVERLAY_CATALOG).forEach((item) => {
+        const row = document.createElement('label');
+        row.className = 'check-row';
+        row.innerHTML = `<input type="checkbox" value="${item.type}" checked /> <span>${item.icon} ${item.name}</span>`;
+        list.appendChild(row);
+      });
+      document.getElementById('batchModal').classList.add('open');
+    });
+
+    document.getElementById('batchSelectAll').addEventListener('click', () => {
+      document.querySelectorAll('#batchChecklist input').forEach((c) => (c.checked = true));
+    });
+    document.getElementById('batchSelectNone').addEventListener('click', () => {
+      document.querySelectorAll('#batchChecklist input').forEach((c) => (c.checked = false));
+    });
+
+    document.getElementById('confirmBatchBtn').addEventListener('click', async () => {
+      const types = Array.from(document.querySelectorAll('#batchChecklist input:checked')).map((i) => i.value);
+      if (!types.length) return showToast('⚠️ Selecciona al menos un overlay');
+      await createBatchOverlays(currentUser.uid, types);
+      document.getElementById('batchModal').classList.remove('open');
+      showToast(`✅ ${types.length} overlays creados en tu cuenta`);
+    });
+
+    // Crear Overlay Individual
+    document.getElementById('createSingleBtn').addEventListener('click', async () => {
+      const type = singleSelect.value;
+      await createOverlayInstance(currentUser.uid, type);
+      showToast('✅ Nuevo overlay creado');
+    });
+
+    // Modal de Escena Combinada
+    function openSceneModal() {
+      if (!myOverlays.length) return showToast('⚠️ Crea primero tus overlays para agruparlos en una escena');
+      const list = document.getElementById('sceneOverlaysChecklist');
+      list.innerHTML = '';
+      myOverlays.forEach((ovl) => {
+        const meta = OVERLAY_CATALOG[ovl.type] || { icon: '🎛️' };
+        const row = document.createElement('label');
+        row.className = 'check-row';
+        row.innerHTML = `<input type="checkbox" value="${ovl.id}" data-type="${ovl.type}" checked /> <span>${meta.icon} ${ovl.title}</span>`;
+        list.appendChild(row);
+      });
+      document.getElementById('sceneModal').classList.add('open');
+    }
+
+    document.getElementById('openSceneModalBtn').addEventListener('click', openSceneModal);
+    document.getElementById('openSceneModalBtn2').addEventListener('click', openSceneModal);
+
+    document.getElementById('confirmSceneBtn').addEventListener('click', async () => {
+      const title = document.getElementById('newSceneTitle').value.trim() || 'Escena Streamlabs';
+      const entries = Array.from(document.querySelectorAll('#sceneOverlaysChecklist input:checked')).map((inp) => ({
+        id: inp.value,
+        type: inp.dataset.type
+      }));
+      if (!entries.length) return showToast('⚠️ Selecciona al menos un overlay para la escena');
+
+      await createCombinedScene(currentUser.uid, title, entries);
+      document.getElementById('sceneModal').classList.remove('open');
+      showToast('📱 Escena Combinada creada');
+    });
+
+    // Reclamar o Agregar Admin
+    document.getElementById('adminClaimBtn').addEventListener('click', async () => {
+      await claimOrAddAdmin(currentUser.uid);
+      isAdmin = true;
+      document.getElementById('adminClaimBtn').style.display = 'none';
+      document.getElementById('addAdminModalBtn').style.display = 'inline-flex';
+      renderShieldsGrid();
+      showToast('🛡️ Ahora eres Administrador Oficial');
+    });
+
+    document.getElementById('addAdminModalBtn').addEventListener('click', () => {
+      document.getElementById('adminModal').classList.add('open');
+    });
+
+    document.getElementById('confirmAddAdminBtn').addEventListener('click', async () => {
+      const targetUid = document.getElementById('newAdminUidInput').value.trim();
+      if (!targetUid) return showToast('⚠️ Pega un UID válido');
+      await claimOrAddAdmin(targetUid);
+      document.getElementById('newAdminUidInput').value = '';
+      document.getElementById('adminModal').classList.remove('open');
+      showToast('✅ Administrador agregado');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await logoutUser();
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>

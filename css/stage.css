@@ -1,0 +1,731 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #ffffff;
+  user-select: none;
+}
+
+#virtualStage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.stage-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* CORTINILLA NATIVA DE EL LENTE DEL FÚTBOL */
+.shutter-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+
+.shutter-curtain::before,
+.shutter-curtain::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 52%;
+  background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shutter-curtain::before {
+  top: 0;
+  transform: translateY(-102%);
+  border-bottom: 4px solid #00ff87;
+}
+
+.shutter-curtain::after {
+  bottom: 0;
+  transform: translateY(102%);
+  border-top: 4px solid #00ff87;
+}
+
+.shutter-curtain.firing {
+  opacity: 1;
+}
+
+.shutter-curtain.firing::before,
+.shutter-curtain.firing::after {
+  transform: translateY(0);
+}
+
+.shutter-badge {
+  position: relative;
+  z-index: 2;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: #020617;
+  border: 4px solid #00ff87;
+  box-shadow: 0 0 45px rgba(0, 255, 135, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.4);
+  opacity: 0;
+  transition: transform 0.3s ease, opacity 0.25s ease;
+}
+
+.shutter-curtain.firing .shutter-badge {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.shutter-badge img {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+/* 1. MARCADOR PRINCIPAL (SCOREBUG) */
+.sb-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.78));
+}
+
+.sb-main-row {
+  display: flex;
+  align-items: center;
+  height: 68px;
+}
+
+.sb-wing {
+  height: 54px;
+  min-width: 185px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #ffffff;
+  border-top: 2px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 2px solid var(--el-accent, #00ff87);
+  position: relative;
+}
+
+.sb-wing-left {
+  justify-content: flex-end;
+  border-radius: 10px 0 0 10px;
+}
+
+.sb-wing-right {
+  justify-content: flex-start;
+  border-radius: 0 10px 10px 0;
+}
+
+.sb-club-logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.sb-red-cards {
+  display: flex;
+  gap: 3px;
+  position: absolute;
+  top: -12px;
+}
+
+.sb-wing-left .sb-red-cards {
+  left: 14px;
+}
+
+.sb-wing-right .sb-red-cards {
+  right: 14px;
+}
+
+.sb-red-pip {
+  width: 10px;
+  height: 15px;
+  background: #ef4444;
+  border: 1px solid #ffffff;
+  border-radius: 2px;
+}
+
+.sb-score-box {
+  height: 54px;
+  min-width: 58px;
+  padding: 0 14px;
+  background: linear-gradient(180deg, #111827 0%, #030712 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 2px solid var(--el-accent, #00ff87);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Oswald', sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--el-text, #ffffff);
+}
+
+.sb-center-lens {
+  width: 68px;
+  height: 68px;
+  margin: 0 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0f172a 55%, #020617 100%);
+  border: 3px solid var(--el-accent, #00ff87);
+  box-shadow: 0 0 0 3px #090d16, 0 8px 20px rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.sb-center-lens img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.sb-clock-bar {
+  margin-top: 4px;
+  background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  padding: 4px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sb-period {
+  color: var(--el-accent, #00ff87);
+}
+
+.sb-extra-live {
+  color: #facc15;
+  font-size: 17px;
+}
+
+.sb-added-tag {
+  background: var(--el-accent, #00ff87);
+  color: #03150c;
+  font-size: 14px;
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+
+.sb-agg-tag {
+  font-size: 13px;
+  color: #94a3b8;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  padding-left: 10px;
+}
+
+/* 2. ALERTAS DESPLEGABLES (ZÓCALO INFERIOR) */
+.alert-card {
+  min-width: 580px;
+  background: linear-gradient(90deg, #090d16 0%, #111827 100%);
+  border-left: 8px solid var(--alert-color, #00ff87);
+  border-radius: 14px;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+  animation: alertSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes alertSlideUp {
+  0% { opacity: 0; transform: translateY(34px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.alert-card img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+
+.alert-tag {
+  font-family: 'Oswald', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--alert-color, #00ff87);
+  text-transform: uppercase;
+}
+
+.alert-player {
+  font-family: 'Oswald', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.alert-sub {
+  font-size: 15px;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+/* 3. TANDA DE PENALES */
+.pen-box {
+  background: rgba(9, 13, 22, 0.94);
+  border: 2px solid var(--el-accent, #00ff87);
+  border-radius: 16px;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+}
+
+.pen-team {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pen-team img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.pen-code {
+  font-family: 'Oswald', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.pen-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.pen-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.pen-dot.goal {
+  background: #00ff87;
+  border-color: #00ff87;
+  color: #03150c;
+}
+
+.pen-dot.miss {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+.pen-total {
+  font-family: 'Oswald', sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--el-accent, #00ff87);
+  padding: 0 12px;
+}
+
+/* 4. ALINEACIÓN TÁCTICA */
+.lineup-board {
+  width: 1120px;
+  height: 760px;
+  background: linear-gradient(180deg, rgba(6, 78, 59, 0.94) 0%, rgba(2, 44, 34, 0.96) 100%);
+  border: 3px solid var(--el-accent, #00ff87);
+  border-radius: 22px;
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+}
+
+.lineup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.16);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.lineup-pitch {
+  position: relative;
+  flex: 1;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 14px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 80px,
+    transparent 80px,
+    transparent 160px
+  );
+}
+
+.pitch-player {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.pitch-jersey {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Oswald', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+}
+
+.pitch-name {
+  background: rgba(2, 6, 23, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 5. PREVIA CARA A CARA (H2H) */
+.h2h-card {
+  width: 1260px;
+  background: linear-gradient(135deg, rgba(9, 13, 22, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
+  border: 2px solid var(--el-accent, #00ff87);
+  border-radius: 24px;
+  padding: 36px 48px;
+  text-align: center;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.h2h-tourney {
+  font-family: 'Oswald', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--el-accent, #00ff87);
+  text-transform: uppercase;
+}
+
+.h2h-teams-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 32px;
+  margin: 28px 0;
+}
+
+.h2h-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.h2h-side img {
+  width: 148px;
+  height: 148px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.7));
+}
+
+.h2h-side-name {
+  font-family: 'Oswald', sans-serif;
+  font-size: 38px;
+  font-weight: 700;
+}
+
+.h2h-vs {
+  font-family: 'Oswald', sans-serif;
+  font-size: 52px;
+  font-weight: 700;
+  color: var(--el-accent, #00ff87);
+}
+
+.h2h-venue {
+  font-size: 20px;
+  color: #cbd5e1;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 16px;
+}
+
+/* 6. ZÓCALOS DE TEXTO Y TICKER */
+.lt-stack {
+  width: 1560px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lt-banner {
+  align-self: flex-start;
+  background: linear-gradient(90deg, #090d16 0%, #1e293b 100%);
+  border-left: 8px solid var(--el-accent, #00ff87);
+  border-radius: 12px;
+  padding: 14px 28px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.8);
+}
+
+.lt-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.lt-sub {
+  font-size: 18px;
+  color: #cbd5e1;
+}
+
+.ticker-bar {
+  width: 100%;
+  height: 46px;
+  background: rgba(2, 6, 23, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.ticker-badge {
+  height: 100%;
+  padding: 0 18px;
+  background: var(--el-accent, #00ff87);
+  color: #03150c;
+  font-family: 'Oswald', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ticker-scroll-wrap {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker-scroll-text {
+  display: inline-block;
+  padding-left: 100%;
+  font-size: 20px;
+  font-weight: 600;
+  animation: studioTickerMove 20s linear infinite;
+}
+
+@keyframes studioTickerMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* 7–13. ESTILOS DE PATROCINADORES, TABLA, LLAVES, MVP, ENTREVISTAS E INFO TORNEO */
+.sponsor-card {
+  background: rgba(9, 13, 22, 0.92);
+  border: 2px solid var(--el-accent, #00ff87);
+  border-radius: 16px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.8);
+}
+
+.sponsor-card img {
+  max-height: 74px;
+  max-width: 240px;
+  object-fit: contain;
+}
+
+.data-board {
+  width: 1180px;
+  background: rgba(9, 13, 22, 0.96);
+  border: 2px solid var(--el-accent, #00ff87);
+  border-radius: 20px;
+  padding: 28px 36px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+}
+
+.data-board-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 30px;
+  text-transform: uppercase;
+  color: var(--el-accent, #00ff87);
+  margin-bottom: 18px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+  padding-bottom: 10px;
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 20px;
+}
+
+.standings-table th {
+  text-align: left;
+  color: #94a3b8;
+  font-size: 15px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.standings-table td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+
+.standings-table tr.qualify td:first-child {
+  border-left: 5px solid var(--el-accent, #00ff87);
+  color: var(--el-accent, #00ff87);
+}
+
+.bracket-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.bracket-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bracket-match {
+  background: #131c31;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 4px solid var(--el-accent, #00ff87);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 18px;
+}
+
+.bracket-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-weight: 700;
+}
+
+.person-card {
+  min-width: 780px;
+  background: linear-gradient(100deg, #090d16 0%, #131c31 100%);
+  border-left: 10px solid var(--el-accent, #00ff87);
+  border-radius: 18px;
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.88);
+}
+
+.person-card img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+}
+
+.person-badge {
+  display: inline-block;
+  background: var(--el-accent, #00ff87);
+  color: #03150c;
+  font-family: 'Oswald', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 2px 12px;
+  border-radius: 99px;
+  margin-bottom: 6px;
+}
+
+.person-name {
+  font-family: 'Oswald', sans-serif;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.person-meta {
+  font-size: 19px;
+  color: #cbd5e1;
+  margin-top: 4px;
+}
+
+.video-layer-box {
+  width: 1920px;
+  height: 1080px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-layer-box.corner-loop {
+  width: 420px;
+  height: 236px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--el-accent, #00ff87);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.8);
+}
+
+.video-layer-box video,
+.video-layer-box canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
